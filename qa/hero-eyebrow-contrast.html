@@ -1191,31 +1191,47 @@
     /* QA-only shadow injection: each hero's data-qa-option picks a style.
        The eyebrow rule and the halos are the proposals under test. */
     (function () {
-      var EYEBROW = [
-        '.umd-text-decoration-eyebrow {',
-        '  background: none !important;',
-        '  clip-path: none !important;',
-        '  padding: 12px 0 0 !important;',
-        '  color: #fff !important;',
-        '  border-top: 2px solid #e21833 !important;',
-        '}'
-      ].join('\n');
+      /* Mirrors the DS branch: halo only where text overlays the media
+         (>= 768px); below that the eyebrow is a theme-colored tab with 8px
+         side padding, overlapping the bottom edge of the stacked image. */
+      function eyebrowCss(isDark, withHalo) {
+        return [
+          '.umd-text-decoration-eyebrow {',
+          '  background: none !important;',
+          '  clip-path: none !important;',
+          '  padding: 12px 0 0 !important;',
+          '  border-top: 2px solid #e21833 !important;',
+          '}',
+          '@container (min-width: 768px) {',
+          '  .umd-text-decoration-eyebrow {',
+          '    color: #fff !important;',
+          withHalo ? '    text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 8px rgba(0,0,0,.6) !important;' : '',
+          '  }',
+          '}',
+          '@container (max-width: 767px) {',
+          '  .umd-text-decoration-eyebrow {',
+          '    background-color: ' + (isDark ? '#000' : '#fff') + ' !important;',
+          '    color: ' + (isDark ? '#fff' : '#000') + ' !important;',
+          '    padding: 12px 8px 0 !important;',
+          '    text-shadow: none !important;',
+          '  }',
+          '}'
+        ].join('\n');
+      }
 
-      var HALO = '0 0 2px #000, 0 0 2px #000, 0 0 8px rgba(0,0,0,.6)';
-
-      var CSS = {
-        A: '',
-        B: EYEBROW + '\n.umd-text-decoration-eyebrow { text-shadow: ' + HALO + ' !important; }',
-        C: EYEBROW + [
+      function cssFor(hero) {
+        var opt = hero.dataset.qaOption, isDark = hero.getAttribute('data-theme') === 'dark';
+        if (opt === 'B') return eyebrowCss(isDark, true);
+        if (opt === 'C') return eyebrowCss(isDark, true) + [
           '',
-          '.umd-text-decoration-eyebrow { text-shadow: ' + HALO + ' !important; }',
           '@container (min-width: 768px) {',
           '  .umd-hero-default__asset::before {',
           '    background: linear-gradient(180deg, rgba(0,0,0,.15) 0%, rgba(0,0,0,.3) 10%, rgba(0,0,0,.8) 85%) !important;',
           '  }',
           '}'
-        ].join('\n')
-      };
+        ].join('\n');
+        return '';
+      }
 
       /* Black alpha of the scrim at fraction y of the hero height. */
       function alphaAt(opt, y) {
@@ -1366,7 +1382,7 @@
                 if (tries < 50) setTimeout(function () { inject(tries + 1); }, 100);
                 return;
               }
-              var css = CSS[hero.dataset.qaOption];
+              var css = cssFor(hero);
               if (css) { var s = document.createElement('style'); s.textContent = css; sr.appendChild(s); }
               setTimeout(function () { readout(hero); }, 300);
             })(0);

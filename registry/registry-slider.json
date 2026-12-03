@@ -1,10 +1,10 @@
 {
   "_meta": {
     "version": "1.0.0",
-    "components_version": "2.1.0",
+    "components_version": "2.2.0",
     "source_package": "@universityofmaryland/web-components-library",
-    "last_verified": "2026-11-03",
-    "cdn_base": "https://unpkg.com/@universityofmaryland/web-components-library@2.1.0/dist",
+    "last_verified": "2026-12-03",
+    "cdn_base": "https://unpkg.com/@universityofmaryland/web-components-library@2.2.0/dist",
     "notes": "Verified from design-system submodule source.",
     "category": "slider",
     "components": ["slider-events", "slider-events-feed"]
@@ -42,6 +42,7 @@
     ],
     "attrs": [
       {"name": "data-token", "type": "string", "description": "API authentication token (required).", "required": true},
+      {"name": "data-url", "type": "string", "description": "API endpoint override, for example a staging API. Optional; added in 2.2.0."},
       {"name": "data-theme", "type": "enum", "values": ["dark"]},
       {"name": "data-feed-type", "type": "enum", "values": ["academic"], "description": "Feed source. Omit for general events; use `academic` for the academic calendar."},
       {"name": "data-filter-group-ids", "type": "string", "description": "Comma-separated category IDs to filter by."}

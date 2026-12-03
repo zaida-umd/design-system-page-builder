@@ -1,7 +1,7 @@
 {
   "_meta": {
     "generated_by": "tools/update-ds-data.py",
-    "components_version": "2.1.0",
+    "components_version": "2.2.0",
     "note": "Generated from the design-system submodule. Do not edit by hand; re-run the script after a submodule bump."
   },
   "attributes": {
@@ -107,6 +107,7 @@
       "animation-time",
       "animation-trigger",
       "aria-controls",
+      "aria-disabled",
       "aria-expanded",
       "aria-label",
       "autoplay",
@@ -125,7 +126,6 @@
       "data-lazy-srcset",
       "desktop-count",
       "desktop-size",
-      "disabled",
       "download",
       "grid-gap-pixels",
       "hint",

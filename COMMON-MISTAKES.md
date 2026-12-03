@@ -413,11 +413,30 @@ editors can skip this part. Drupal developers maintaining the theme should not.
 Most of this part can be checked automatically. `tools/check-markup.py` reads
 a page and reports attributes and slots a component ignores, deprecated names
 and classes, and markup that runs into a known design system bug. It needs only
-the page's HTML, so it works on any page, not just ones built here:
+the page's HTML, so it works on any page, not just ones built here. Give it a
+file or a live URL:
 
 ```bash
 python3 tools/check-markup.py page.html
+python3 tools/check-markup.py https://example.umd.edu/
 ```
+
+For a whole site, `--crawl N` follows the site's own links and checks up to N
+pages. It groups the findings by issue, not by page. On a site where every page
+comes from the same templates (Drupal, or a Next.js site such as ClarkNet), a
+problem on 40 pages is one fix in one template:
+
+```bash
+python3 tools/check-markup.py --crawl 40 https://example.umd.edu/
+```
+
+A live URL is checked as the server sends it, before any script runs. That is
+the markup the components receive, which is what these checks are about. A site
+that builds its pages in the browser has almost nothing in that markup; check
+its build output instead.
+
+Only Python 3 is needed. The checker reads `registry/` and `tools/data/`, so a
+plain clone works without the `design-system` submodule.
 
 Some entries below are not author mistakes. The author did what the design
 system's own docs show and hit a bug in the component: the breadcrumb, the
@@ -505,7 +524,7 @@ above.
 **Label:** Defect (deprecated classes, which stop working when the alias is dropped) · House practice (naming your own)
 
 **Seen on ClarkNet:** `umd-grid-gap-three`, which is deprecated
-(`umd-layout-grid-gap-three` replaces it). It still works in 2.1.0, because the
+(`umd-layout-grid-gap-three` replaces it). It still works in 2.2.0, because the
 styles package keeps emitting it as an alias. Also house classes like
 `site-rt-h` and `<site-term>`.
 

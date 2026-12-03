@@ -22,9 +22,22 @@ Severity follows the guidance labels in CLAUDE.md:
   WARNING  Probably a defect, or one waiting to happen (a deprecated name).
            Look at it; the page may be fine.
 
-Usage:  python3 tools/check-markup.py [--ignore-attr PREFIX ...] FILE.html [...]
+Pages can be files or live URLs. A URL is fetched as served, which for a
+server-rendered site (Next.js, Drupal) is the markup the components receive.
+Nothing has to be downloaded first.
+
+Usage:  python3 tools/check-markup.py [options] FILE.html|URL [...]
+        --crawl N      for each URL, also check up to N pages in total on the
+                       same site, found by following its links
+        --by-issue     group findings by issue across pages instead of by page
+                       (the default with --crawl). Use it when every page comes
+                       from the same templates: a problem on 30 pages is one fix.
         --ignore-attr  attribute prefix written by your own tooling, e.g.
                        data-tina- (already ignored) or data-drupal-
+Examples:
+        python3 tools/check-markup.py test/test-landing.html
+        python3 tools/check-markup.py https://clarknet.cool.umd.edu/
+        python3 tools/check-markup.py --crawl 40 https://asme.cool.umd.edu/
 Exit:   0 = no errors, 1 = errors found, 2 = usage/data error
 """
 import glob
@@ -32,6 +45,9 @@ import json
 import os
 import re
 import sys
+import urllib.error
+import urllib.parse
+import urllib.request
 from html.parser import HTMLParser
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -432,32 +448,138 @@ class Checker:
 
 # --------------------------------------------------------------------------
 
-def check(path, checker_args):
-    with open(path, encoding='utf-8') as fh:
-        src = fh.read()
+USER_AGENT = 'umd-page-builder-check-markup/1.0'
+SKIP_EXT = re.compile(r'\.(pdf|jpe?g|png|gif|svg|webp|zip|docx?|xlsx?|pptx?|'
+                      r'mp[34]|ics|xml|json|css|js)$', re.I)
+
+
+def is_url(arg):
+    return arg.startswith(('http://', 'https://'))
+
+
+def fetch(url):
+    req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        if 'html' not in resp.headers.get('Content-Type', 'text/html'):
+            return None, resp.geturl()
+        charset = resp.headers.get_content_charset() or 'utf-8'
+        return resp.read().decode(charset, 'replace'), resp.geturl()
+
+
+class LinkCollector(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.hrefs = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'a':
+            href = dict(attrs).get('href')
+            if href:
+                self.hrefs.append(href)
+
+
+def same_site_links(src, base):
+    collector = LinkCollector()
+    collector.feed(src)
+    host = urllib.parse.urlsplit(base).netloc
+    out = []
+    for href in collector.hrefs:
+        url, _ = urllib.parse.urldefrag(urllib.parse.urljoin(base, href))
+        parts = urllib.parse.urlsplit(url)
+        if (parts.scheme in ('http', 'https') and parts.netloc == host
+                and not SKIP_EXT.search(parts.path)
+                and not parts.path.startswith(('/admin', '/api', '/_next'))):
+            out.append(parts._replace(query='').geturl())
+    return out
+
+
+def pages(targets, crawl):
+    """Yield (label, source) for each file, URL and crawled page."""
+    seen = set()
+    for target in targets:
+        if not is_url(target):
+            with open(target, encoding='utf-8') as fh:
+                yield target, fh.read()
+            continue
+        queue, budget = [target], max(crawl, 1)
+        while queue and budget:
+            url = queue.pop(0)
+            if url in seen:
+                continue
+            seen.add(url)
+            try:
+                src, final = fetch(url)
+            except (urllib.error.URLError, TimeoutError, ValueError) as e:
+                print(f'WARNING {url}: could not fetch ({e})')
+                continue
+            if src is None:
+                continue
+            seen.add(final)
+            budget -= 1
+            yield url, src
+            if crawl > 1:
+                queue.extend(u for u in same_site_links(src, final)
+                             if u not in seen)
+
+
+def check(src, checker_args):
     builder = TreeBuilder()
     builder.feed(src)
     checker = Checker(*checker_args)
     checker.run(builder.root)
-    order = {'ERROR': 0, 'WARNING': 1}
+    return checker.findings
+
+
+ORDER = {'ERROR': 0, 'WARNING': 1}
+
+
+def report_by_page(label, findings):
     grouped = {}
-    for sev, line, cid, msg, ref in checker.findings:
+    for sev, line, cid, msg, ref in findings:
         grouped.setdefault((sev, cid, msg, ref), []).append(line)
     for (sev, cid, msg, ref), lines in sorted(
-            grouped.items(), key=lambda g: (order[g[0][0]], g[1][0])):
+            grouped.items(), key=lambda g: (ORDER[g[0][0]], g[1][0])):
         more = f' (x{len(lines)})' if len(lines) > 1 else ''
-        print(f'{sev:<7} {path}:{lines[0]}: [{cid}]{more} {msg} ({ref})')
-    errors = sum(1 for f in checker.findings if f[0] == 'ERROR')
-    return errors, len(checker.findings) - errors
+        print(f'{sev:<7} {label}:{lines[0]}: [{cid}]{more} {msg} ({ref})')
+
+
+def report_by_issue(results):
+    """One entry per distinct finding, with the pages it appears on."""
+    grouped = {}
+    for label, findings in results:
+        for sev, line, cid, msg, ref in findings:
+            msg = re.sub(r' \(\d+ uses\)', '', msg)
+            hits = grouped.setdefault((sev, cid, msg, ref), {})
+            hits.setdefault(label, line)
+    total = len(results)
+    for (sev, cid, msg, ref), hits in sorted(
+            grouped.items(), key=lambda g: (ORDER[g[0][0]], -len(g[1]), g[0][1])):
+        first = next(iter(hits.items()))
+        print(f'{sev:<7} [{cid}] on {len(hits)} of {total} page(s), '
+              f'first at {first[0]}:{first[1]}\n        {msg} ({ref})')
+    distinct = sum(1 for k in grouped if k[0] == 'ERROR')
+    print(f'\n{distinct} distinct error(s) and {len(grouped) - distinct} '
+          f'distinct warning(s). On a site built from shared templates, '
+          f'each is usually one fix.')
 
 
 def main(argv):
     ignored = list(DEFAULT_IGNORED_PREFIXES)
     files = []
+    crawl, by_issue = 0, False
     it = iter(argv)
     for arg in it:
         if arg == '--ignore-attr':
             ignored.append(next(it, ''))
+        elif arg == '--crawl':
+            try:
+                crawl = int(next(it, ''))
+            except ValueError:
+                print('error: --crawl takes a number of pages')
+                return 2
+            by_issue = True
+        elif arg == '--by-issue':
+            by_issue = True
         elif arg in ('-h', '--help'):
             print(__doc__)
             return 0
@@ -482,14 +604,19 @@ def main(argv):
               f'{ds_version} but registry/ is {version}; run '
               f'tools/update-ds-data.py.')
 
-    errors = warnings = 0
-    for path in files:
-        e, w = check(path, (registry, version, ds, issues, ignored))
-        errors += e
-        warnings += w
-    n = len(files)
-    print(f'\n{errors} error(s), {warnings} warning(s) in {n} file(s) '
-          f'(components {version}).')
+    args = (registry, version, ds, issues, ignored)
+    results = []
+    for label, src in pages(files, crawl):
+        findings = check(src, args)
+        results.append((label, findings))
+        if not by_issue:
+            report_by_page(label, findings)
+    if by_issue:
+        report_by_issue(results)
+    every = [f for _, fs in results for f in fs]
+    errors = sum(1 for f in every if f[0] == 'ERROR')
+    print(f'\n{errors} error(s), {len(every) - errors} warning(s) in '
+          f'{len(results)} page(s) (components {version}).')
     return 1 if errors else 0
 
 

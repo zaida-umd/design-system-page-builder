@@ -1,10 +1,10 @@
 {
   "_meta": {
     "version": "1.0.0",
-    "components_version": "2.1.0",
+    "components_version": "2.2.0",
     "source_package": "@universityofmaryland/web-components-library",
-    "last_verified": "2026-11-03",
-    "cdn_base": "https://unpkg.com/@universityofmaryland/web-components-library@2.1.0/dist",
+    "last_verified": "2026-12-03",
+    "cdn_base": "https://unpkg.com/@universityofmaryland/web-components-library@2.2.0/dist",
     "notes": "Verified from design-system submodule source. All feed components are data-driven (no slots) and require a `data-token` to fetch from the UMD feeds API.",
     "category": "feeds",
     "components": [
@@ -31,6 +31,7 @@
     "slots": [],
     "attrs": [
       {"name": "data-token", "type": "string", "required": true, "description": "API authentication token."},
+      {"name": "data-url", "type": "string", "description": "API endpoint override, for example a staging API. Optional; added in 2.2.0."},
       {"name": "data-filter-group-ids", "type": "string", "description": "Comma-separated category IDs."},
       {"name": "data-layout-column-count", "type": "number", "description": "1\u20134. Default: 3."},
       {"name": "data-layout-row-count", "type": "number", "description": "1\u20132. Default: 1."},
@@ -50,6 +51,7 @@
     "slots": [],
     "attrs": [
       {"name": "data-token", "type": "string", "required": true},
+      {"name": "data-url", "type": "string", "description": "API endpoint override, for example a staging API. Optional; added in 2.2.0."},
       {"name": "data-filter-group-ids", "type": "string"},
       {"name": "data-layout-row-count", "type": "number"},
       {"name": "data-theme", "type": "enum", "values": ["dark"]},
@@ -67,6 +69,7 @@
     "slots": [],
     "attrs": [
       {"name": "data-token", "type": "string", "required": true},
+      {"name": "data-url", "type": "string", "description": "API endpoint override, for example a staging API. Optional; added in 2.2.0."},
       {"name": "data-theme", "type": "enum", "values": ["dark"]},
       {"name": "data-layout-row-count", "type": "number", "description": "Default: 10."}
     ],
@@ -82,6 +85,7 @@
     "slots": [],
     "attrs": [
       {"name": "data-token", "type": "string", "required": true},
+      {"name": "data-url", "type": "string", "description": "API endpoint override, for example a staging API. Optional; added in 2.2.0."},
       {"name": "data-filter-group-ids", "type": "string"},
       {"name": "data-layout-column-count", "type": "number", "description": "1\u20134. Default: 3."},
       {"name": "data-layout-row-count", "type": "number", "description": "1\u20132. Default: 1. House default: leave at 1 \u2014 the CMS offers one row of news plus load more, so a second row cannot be built there. Use 2 only when a page explicitly overrides this."},
@@ -105,6 +109,7 @@
     "slots": [],
     "attrs": [
       {"name": "data-token", "type": "string", "required": true},
+      {"name": "data-url", "type": "string", "description": "API endpoint override, for example a staging API. Optional; added in 2.2.0."},
       {"name": "data-layout-column-count", "type": "number"},
       {"name": "data-layout-row-count", "type": "number"}
     ],
@@ -120,6 +125,7 @@
     "slots": [],
     "attrs": [
       {"name": "data-token", "type": "string", "required": true},
+      {"name": "data-url", "type": "string", "description": "API endpoint override, for example a staging API. Optional; added in 2.2.0."},
       {"name": "data-layout-row-count", "type": "number"},
       {"name": "data-theme", "type": "enum", "values": ["dark"]}
     ],
@@ -135,6 +141,7 @@
     "slots": [],
     "attrs": [
       {"name": "data-token", "type": "string", "required": true},
+      {"name": "data-url", "type": "string", "description": "API endpoint override, for example a staging API. Optional; added in 2.2.0."},
       {"name": "data-theme", "type": "enum", "values": ["dark"]}
     ],
     "configurable": true,
@@ -149,6 +156,7 @@
     "slots": [],
     "attrs": [
       {"name": "data-token", "type": "string", "required": true},
+      {"name": "data-url", "type": "string", "description": "API endpoint override, for example a staging API. Optional; added in 2.2.0."},
       {"name": "data-filter-group-ids", "type": "string"},
       {"name": "data-layout-column-count", "type": "number", "description": "1\u20134. Default: 3."},
       {"name": "data-layout-row-count", "type": "number", "description": "1\u20132. Default: 1."},
@@ -171,6 +179,7 @@
     "slots": [],
     "attrs": [
       {"name": "data-token", "type": "string", "required": true},
+      {"name": "data-url", "type": "string", "description": "API endpoint override, for example a staging API. Optional; added in 2.2.0."},
       {"name": "data-filter-group-ids", "type": "string"},
       {"name": "data-layout-row-count", "type": "number", "description": "1\u201310. Default: 5."},
       {"name": "data-theme", "type": "enum", "values": ["dark"]},
@@ -191,6 +200,7 @@
     "slots": [],
     "attrs": [
       {"name": "data-token", "type": "string", "required": true},
+      {"name": "data-url", "type": "string", "description": "API endpoint override, for example a staging API. Optional; added in 2.2.0."},
       {"name": "data-id", "type": "string", "required": true, "description": "Expert ID."},
       {"name": "data-theme", "type": "enum", "values": ["dark"]}
     ],
@@ -206,6 +216,7 @@
     "slots": [],
     "attrs": [
       {"name": "data-token", "type": "string", "required": true},
+      {"name": "data-url", "type": "string", "description": "API endpoint override, for example a staging API. Optional; added in 2.2.0."},
       {"name": "data-id", "type": "string", "required": true},
       {"name": "data-layout-row-count", "type": "number", "description": "2\u201310. Default: 5."},
       {"name": "data-theme", "type": "enum", "values": ["dark"]},
@@ -223,6 +234,7 @@
     "slots": [],
     "attrs": [
       {"name": "data-token", "type": "string", "required": true},
+      {"name": "data-url", "type": "string", "description": "API endpoint override, for example a staging API. Optional; added in 2.2.0."},
       {"name": "data-layout-column-count", "type": "number", "description": "1\u20134. Default: 3."},
       {"name": "data-layout-row-count", "type": "number", "description": "1\u201310. Default: 1."},
       {"name": "data-visual-transparent", "type": "boolean"}
@@ -239,6 +251,7 @@
     "slots": [],
     "attrs": [
       {"name": "data-token", "type": "string", "required": true},
+      {"name": "data-url", "type": "string", "description": "API endpoint override, for example a staging API. Optional; added in 2.2.0."},
       {"name": "data-layout-row-count", "type": "number", "description": "1\u201310. Default: 5."}
     ],
     "configurable": true,

@@ -1,6 +1,6 @@
 # UMD Page Builder — Rules
 
-Verified against `@universityofmaryland/web-components-library@2.1.0`.  
+Verified against `@universityofmaryland/web-components-library@2.2.0`.  
 Source: NPM package analysis + `beta.umd-staging.com` inspection.
 
 ---
@@ -14,7 +14,7 @@ Every standalone UMD HTML page must load these two files in `<head>`:
 <style>
   /* contents of styles/critical.css inlined here */
 </style>
-<script src="https://unpkg.com/@universityofmaryland/web-components-library@2.1.0/dist/cdn.js"></script>
+<script src="https://unpkg.com/@universityofmaryland/web-components-library@2.2.0/dist/cdn.js"></script>
 ```
 
 The canonical CSS is in **`styles/critical.css`** — the single source of truth. `TEMPLATE.html` inlines it verbatim. When updating CSS rules, edit `styles/critical.css` first, then copy changes to `TEMPLATE.html`.
@@ -2392,7 +2392,7 @@ Migrated CMS content cannot carry a page-level CSS rule. A prototype that uses o
 
 The rebuilt links always get `target="_blank"`, whatever the original had. The `aria-label` is copied across, so it is the place for the full label.
 
-Confirmed on clarknet.cool.umd.edu (3 December 2026), and in the source at web-components-library 2.1.0.
+Confirmed on clarknet.cool.umd.edu (3 December 2026), and in the source at web-components-library 2.1.0 and 2.2.0.
 
 ```html
 <!-- ✓ Correct -->

@@ -57,7 +57,7 @@ All three kinds of project — closely recreating an existing site, overhauling 
 | `tools/build-chrome.py` | Splices a project's `shared/` chrome into every page under `pages/`. `--check` exits non-zero if any page is stale. |
 | `tools/chrome.py` | The library behind it — region contract, `{{ROOT}}` depth expansion, contextual-drawer stamping. Import it from a project's own page generators so both paths emit identical bytes. |
 | `tools/check-themes.py` | Registry-driven `data-theme` validator. |
-| `tools/check-markup.py` | Registry-driven markup checker: attributes and slots a component ignores, deprecated attributes, slots and classes, and markup that hits a known design system bug (`tools/data/ds-known-issues.json`). Exits non-zero on errors. |
+| `tools/check-markup.py` | Registry-driven markup checker: attributes and slots a component ignores, deprecated attributes, slots and classes, and markup that hits a known design system bug (`tools/data/ds-known-issues.json`). Takes files or live URLs; `--crawl N` checks a whole site and groups findings by issue. Exits non-zero on errors. |
 | `tools/update-ds-data.py` | Regenerates `tools/data/ds-data.json` (every attribute, slot and deprecated class the design system source knows) from the submodule. Run on every bump. |
 | `tools/check-class-names.py` | Checks a page's house classes against `RULES.md §40` (`umd-<namespace>-<component>`, full words). Takes `--namespace`. |
 | `tools/gate.py` | Manages the accounts on a project's prototype access gate. Prompts for the password; stores a PBKDF2 hash. |
@@ -294,7 +294,8 @@ OLD=2.1.0; NEW=<version from above>
 # Again, match the URL path form (@VER/dist/), not the bare token.
 grep -rl "web-components-library@$OLD/dist/" TEMPLATE.html test qa \
   | xargs sed -i '' "s|web-components-library@$OLD/dist/|web-components-library@$NEW/dist/|g"
-sed -i '' "s|\"components_version\": \"$OLD\"|\"components_version\": \"$NEW\"|" registry/registry-*.json
+sed -i '' -e "s|\"components_version\": \"$OLD\"|\"components_version\": \"$NEW\"|" \
+  -e "s|web-components-library@$OLD/dist|web-components-library@$NEW/dist|" registry/registry-*.json
 ```
 
 Then diff the component API surface across the two versions and apply any real changes to `registry/` before updating `last_verified`:

@@ -1,10 +1,10 @@
 {
   "_meta": {
     "version": "1.0.0",
-    "components_version": "2.1.0",
+    "components_version": "2.2.0",
     "source_package": "@universityofmaryland/web-components-library",
-    "last_verified": "2026-11-03",
-    "cdn_base": "https://unpkg.com/@universityofmaryland/web-components-library@2.1.0/dist",
+    "last_verified": "2026-12-03",
+    "cdn_base": "https://unpkg.com/@universityofmaryland/web-components-library@2.2.0/dist",
     "notes": "All slots and attributes verified directly from NPM package source. Do not re-derive for known components \u2014 use this registry.",
     "component_count": 21,
     "last_updated": "2026-03-29",
@@ -326,7 +326,7 @@
     "slots": [],
     "attrs": [
       {"name": "data-gift-url", "type": "string", "description": "Custom giving URL. Default: https://giving.umd.edu/giving."},
-      {"name": "data-alert-url", "type": "string", "description": "URL for alert / emergency information source."},
+      {"name": "data-alert-url", "type": "string", "description": "Campus-alerts feed URL on the API Gateway (JSON over GET). Defaults to the production gateway feed. Since 2.2.0 this is a feed endpoint, not a page."},
       {"name": "data-info", "type": "enum", "values": ["search", "search-domain", "news", "events", "schools", "admissions", "gifts"], "description": "Comma-separate to enable multiple info feeds."},
       {"name": "data-layout", "type": "enum", "values": ["lock-full", "alert-off"]},
       {"name": "data-alert-off", "type": "boolean", "description": "Set to `true` to suppress the alert strip, leaving the branding band (UMD flag + 'A Top 20 Public Research University') and utility links. This is how TEMPLATE.html renders it. (An earlier note here said to set it \"when you use umd-element-utility-header instead\" \u2014 that tag never existed.)"},

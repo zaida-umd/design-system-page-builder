@@ -10,7 +10,7 @@ file layers {{PROJECT_SLUG}}-specific guidance on top and does not repeat it.
 
 advisory
 
-<!-- `house` for a UMD web team project; `advisory` for anyone else. At `house`,
+<!-- `umd-web-services` for a UMD web team project; `advisory` for anyone else. At `umd-web-services`,
 the web team's house practices are requirements. At `advisory`, they shape the
 choices Claude makes on its own, but the author's content and decisions are kept
 and conflicts are listed as suggestions. Defect and Accessibility guidance applies

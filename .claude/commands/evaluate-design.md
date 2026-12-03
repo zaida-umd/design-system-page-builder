@@ -16,7 +16,7 @@ If no concept is provided, ask the user to describe the page they want to build.
 2. Read `RULES.md` — full file. The hard layout/spacing/component rules are checked here, not in this command.
 3. Read `LAYOUT-PATTERNS.md` for HTML pattern recipes (rich text, grids, dark sections, masonry).
 4. Read the short checklist at the top of `COMMON-MISTAKES.md`. It lists the mistakes most often seen on live DS sites; run the plan against it as well as the checks below.
-5. **Find the guidance level** (`CLAUDE.md`, "Guidance levels"): look for a `## Guidance level` section in the `CLAUDE.md` of the repo the page belongs to. `house` or `advisory`; if none is found, `advisory`. State the level at the top of the review.
+5. **Find the guidance level** (`CLAUDE.md`, "Guidance levels"): look for a `## Guidance level` section in the `CLAUDE.md` of the repo the page belongs to. `umd-web-services` or `advisory`; if none is found, `advisory`. State the level at the top of the review.
 6. If a specific page URL is mentioned, fetch it to understand the content. Use it for **content and structure only**. Never copy its markup or attributes: live UMD pages carry legacy attributes and hand-built mistakes (`COMMON-MISTAKES.md` 2.1).
 
 ---
@@ -45,7 +45,7 @@ Format:
 
 Walk the plan against these design-judgment checks. Each is a *mistake to catch*, not a score. Hard mechanical rules (theme cascade, slot names, spacing classes, full-bleed wrappers) are enforced by `RULES.md` — do not restate them here.
 
-**Every check in this step is a house practice** unless it names a Defect (renders wrong or fails silently) or an Accessibility failure. At `house` level, a house finding is an issue. At `advisory` level it is a suggestion: it goes under **Suggestions** in the output, is worded as a suggestion (what to change, why, what the reader gains; no "violation" or rule numbers as the reason), and never changes the verdict. Content and decisions the author supplied are kept at `advisory` level, however the check reads.
+**Every check in this step is a house practice** unless it names a Defect (renders wrong or fails silently) or an Accessibility failure. At `umd-web-services` level, a house finding is an issue. At `advisory` level it is a suggestion: it goes under **Suggestions** in the output, is worded as a suggestion (what to change, why, what the reader gains; no "violation" or rule numbers as the reason), and never changes the verdict. Content and decisions the author supplied are kept at `advisory` level, however the check reads.
 
 ### Layout rhythm and variety
 
@@ -144,7 +144,7 @@ Produce a brief in this format:
 ```
 ## Design Review: [Page Title]
 **Date:** [today's date]
-**Guidance level:** house | advisory
+**Guidance level:** umd-web-services | advisory
 
 ### Component Plan
 [Section-by-section plan from Step 2]
@@ -153,7 +153,7 @@ Produce a brief in this format:
 [Issues caught from Step 3 — or "no issues" if clean. Be specific: name the section, the problem, and the fix. Label each Defect, Accessibility or House practice. At `advisory` level, list only Defect and Accessibility findings here.]
 
 ### Suggestions
-[`advisory` level only: the house-practice findings, each as what to change, why, and what the reader gains. Omit this section at `house` level.]
+[`advisory` level only: the house-practice findings, each as what to change, why, and what the reader gains. Omit this section at `umd-web-services` level.]
 
 ### Component-specific risks
 [Bulleted list from Step 4 of rules that apply to chosen components]

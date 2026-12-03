@@ -91,7 +91,7 @@ as securing a page. See the header comment in `scripts/gate.js`.
 
 **Never commit project-specific work into this repo.** Project images, chrome, and overrides belong in the project. This submodule is shared by every project.
 
-## Guidance levels — house vs advisory
+## Guidance levels — umd-web-services vs advisory
 
 This repo serves two audiences: the UMD web team building its own pages, and
 anyone else building with the design system who takes in this documentation.
@@ -103,7 +103,7 @@ labels:
 |---|---|---|
 | **Defect** | Renders wrong, renders nothing, or fails silently | Everyone, always |
 | **Accessibility** | Fails WCAG AA, which UMD pages must meet | Everyone, always |
-| **House practice** | How the web team builds: layout, content and editorial judgment | The web team. A suggestion for everyone else |
+| **House practice** | How UMD Web Services builds: layout, content and editorial judgment | UMD Web Services projects. A suggestion for everyone else |
 
 `COMMON-MISTAKES.md` labels every entry. `RULES.md` and `/evaluate-design` do
 not carry labels yet. Until they do, treat a rule as a Defect when breaking it
@@ -118,14 +118,14 @@ written to, as a section that reads:
 ```markdown
 ## Guidance level
 
-house
+umd-web-services
 ```
 
-The value is `house` or `advisory`. **When no project sets it, the level is
+The value is `umd-web-services` (the web team's own projects, where house practices are requirements) or `advisory`. **When no project sets it, the level is
 `advisory`.** Someone who takes in this documentation without saying who they
 are gets suggestions, not house rules.
 
-The web team's repos are `house`: every project repo the team owns and
+The web team's repos are `umd-web-services`: every project repo the team owns and
 `page-builder-examples`. `/new-project` asks which level a new project gets
 and writes the section.
 
@@ -136,7 +136,7 @@ building, and report it as an issue when reviewing.
 
 House practices differ:
 
-| | `house` | `advisory` |
+| | `umd-web-services` | `advisory` |
 |---|---|---|
 | Choices the builder makes on its own (structure, component, count, width) | Follow house practice | Follow house practice. These are good defaults, and nobody asked for anything else |
 | Content or decisions the author supplied that conflict with a house practice | Change it to fit. Confirm any copy change with the user first | **Keep it.** List a suggestion that says what to change and why |

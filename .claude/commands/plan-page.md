@@ -33,7 +33,7 @@ Determine each of the following. **Infer whatever you can; ask the user in a sin
    - Mixed → treat as raw content with the brief text as tone direction.
 3. **Page type** — landing vs interior. Infer from content shape (see Step 3); confirm only if truly ambiguous.
 4. **Peer/reference sites** (new site only, optional) — ask if the user has any in mind. Do not block on the answer.
-5. **Guidance level** — detect, don't ask: the `## Guidance level` section of the target repo's `CLAUDE.md` (`house` or `advisory`), else `advisory`. See `CLAUDE.md` "Guidance levels".
+5. **Guidance level** — detect, don't ask: the `## Guidance level` section of the target repo's `CLAUDE.md` (`umd-web-services` or `advisory`), else `advisory`. See `CLAUDE.md` "Guidance levels".
 
 ---
 
@@ -135,7 +135,7 @@ The build skill renders the HTML. It must treat a supplied Page Plan as authorit
 - Site: existing (<URL>) | new
 - Visual tone: image-forward | text-focused | restrained
 - Copy source: verbatim | generate
-- Guidance level: house | advisory
+- Guidance level: umd-web-services | advisory
 - Image strategy: [one line — e.g. "text-focused: photo hero + footer bookends, imageless body"]
 - Chrome: header logo + nav items · footer · breadcrumb root   (from survey / brief)
 - Tone brief: [one paragraph — voice, audience, visual direction]
@@ -148,7 +148,7 @@ The build skill renders the HTML. It must treat a supplied Page Plan as authorit
 - Image: provided <url> | library <tier>/<tag> | none
 - Alternatives considered: [tag] — rejected because …
 
-### Suggestions   (advisory level only; omit at house level)
+### Suggestions   (advisory level only; omit at umd-web-services level)
 - [Section N] [what to change] — [why, and what the reader gains]
 ```
 

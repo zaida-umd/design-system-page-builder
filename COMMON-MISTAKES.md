@@ -28,7 +28,7 @@ decide whether it fits your page. Defect and Accessibility entries say what to
 fix.
 
 If you build with an LLM, tell it which you want. The page builder reads a
-`## Guidance level` section in the project's `CLAUDE.md` (`house` or
+`## Guidance level` section in the project's `CLAUDE.md` (`umd-web-services` or
 `advisory`) and defaults to `advisory`. At `advisory` it follows house practices
 for choices it makes itself, but it keeps the content and decisions you give it
 and lists suggestions for you to accept or ignore. The page builder's

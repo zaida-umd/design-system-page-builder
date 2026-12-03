@@ -41,7 +41,7 @@ Determine each of the following. Infer what you can; ask once for the rest.
 
 3. **Source URL(s)** — required for `recreate` and `overhaul`.
 
-4. **Guidance level** — `house` if the UMD web team owns the project, `advisory` if it is being built for or by someone else (`CLAUDE.md`, "Guidance levels"). Ask in the same consolidated question unless the user already said whose project it is. Write the answer into the `## Guidance level` section of the scaffolded `CLAUDE.md`, replacing its `advisory` default.
+4. **Guidance level** — `umd-web-services` if the UMD web team owns the project, `advisory` if it is being built for or by someone else (`CLAUDE.md`, "Guidance levels"). Ask in the same consolidated question unless the user already said whose project it is. Write the answer into the `## Guidance level` section of the scaffolded `CLAUDE.md`, replacing its `advisory` default.
 
 **Confirm the resolved name, slug, and repo path with the user before creating anything.** Creating a repo is not easily undone, and the slug is baked into the scaffold's file contents.
 
@@ -196,6 +196,6 @@ If the project repo already exists but predates this scaffold — chrome copy-pa
 4. Delete the now-duplicated chrome scripts from the pages by hand. `build-chrome.py` deliberately does **not** strip them — what counts as "chrome CSS" differs per project and a wrong guess deletes real page styles.
 5. Run the inliner; the first run migrates each region by locating it and wrapping it in markers.
 6. Update the project's `CLAUDE.md` so it no longer instructs anyone to copy chrome between pages.
-7. Add a `## Guidance level` section to the project's `CLAUDE.md` (`house` for a web team project, `advisory` otherwise). Without it the project reads as `advisory`.
+7. Add a `## Guidance level` section to the project's `CLAUDE.md` (`umd-web-services` for a web team project, `advisory` otherwise). Without it the project reads as `advisory`.
 
 `strategic-plan-design` was retrofitted this way and is a worked example.

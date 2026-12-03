@@ -32,6 +32,7 @@ design-system-page-builder/
 ├── TEMPLATE.html                    ← copy-paste page skeleton with all critical CSS
 ├── REQUIRED-CSS.md                  ← reference: what each CSS rule does and why
 ├── LAYOUT-PATTERNS.md               ← HTML recipes for utility classes and multi-component layouts
+├── COMMON-MISTAKES.md               ← field guide: mistakes seen on live DS sites, by symptom
 ├── styles/critical.css              ← canonical CSS, inlined verbatim into every page
 ├── scripts/                         ← runtime browser JS shipped into pages
 ├── tools/                           ← build-time Python (chrome inliner, theme validator)

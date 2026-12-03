@@ -1,0 +1,36 @@
+{
+  "_meta": {
+    "note": "Design system bugs the page builder works around. Hand-maintained. When a fix ships, set fixed_in to the components version that has it: check-markup.py stops reporting the issue once the pinned version reaches it, and the workaround named in `workaround_rule` can be retired. Each entry follows the upstream report shape: symptom, cause, fix, workaround, versions checked.",
+    "last_reviewed": "2026-12-03"
+  },
+  "pathway-standard-theme": {
+    "component": "umd-element-pathway",
+    "summary": "A standard pathway with data-theme=\"dark\" or \"maryland\" paints its text column only to the height of the text, and pads it only on the side facing the image. The colour reads as a box floating beside the image, with text against its edges.",
+    "cause": "elements/source/composite/pathway/standard.ts: grid alignItems 'center'; .pathway-text-container-wrapper padding '0 2xl' / '0 6xl' with the outer side set to 0.",
+    "versions_affected": ["2.1.0", "2.2.0"],
+    "fixed_in": null,
+    "upstream_ticket": null,
+    "workaround": "Dark: wrap the pathway in a black section so the column edge disappears (RULES §5, §24). Maryland: no page-level workaround hides the red column; use the overlay variant or a banner promo.",
+    "workaround_rule": "RULES.md §5, §24"
+  },
+  "breadcrumb-list-items": {
+    "component": "umd-element-breadcrumb",
+    "summary": "Breadcrumb links wrapped in <li> render with no separators or spacing, all links black and the current page gray, which is the reverse of the intended look.",
+    "cause": "elements/source/composite/navigation/elements/breadcrumb/index.ts: .breadcrumb-path:not(:last-child) and .breadcrumb-path + *::before assume links are siblings. The component's own doc comment shows the <ol>/<li> form.",
+    "versions_affected": ["2.1.0", "2.2.0"],
+    "fixed_in": null,
+    "upstream_ticket": null,
+    "workaround": "Put the links side by side in <div slot=\"paths\"> and mark the current page with a <p> (RULES §21). Switch back to <ol> once the fix ships: it is the accessible form.",
+    "workaround_rule": "RULES.md §21"
+  },
+  "footer-contact-links": {
+    "component": "umd-element-footer",
+    "summary": "The footer rebuilds each contact link from its textContent and always sets target=\"_blank\". Visually hidden text becomes visible, inner markup is dropped, and internal links open in a new tab. With four or more links the row squeezes instead of wrapping.",
+    "cause": "elements/source/composite/footer/elements/main-section/row-logo/contact.ts: linkWithSpan reads textContent and sets target _blank; .umd-footer-contact-links-list is display flex with no flexWrap. The same file also leaves a custom address uncoloured on the dark footer and has a unitless @container (max-width: ${MEDIUM - 1}).",
+    "versions_affected": ["2.1.0", "2.2.0"],
+    "fixed_in": null,
+    "upstream_ticket": null,
+    "workaround": "Put the full label in the link's aria-label, never a hidden span (RULES §42). Keep contact links to phone and email, and to three or fewer.",
+    "workaround_rule": "RULES.md §42"
+  }
+}

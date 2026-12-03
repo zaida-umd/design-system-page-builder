@@ -2383,3 +2383,26 @@ scaffolding that never reaches the CMS.
 ## 41. Prototype only what the CMS can emit
 
 Migrated CMS content cannot carry a page-level CSS rule. A prototype that uses one to read better than the CMS output can is a false signal: it gets approved, and then cannot be built. Before adding a page-level rule to content that will migrate, check that the CMS can produce the same result. The zig-zag alternation in `LAYOUT-PATTERNS.md` is the worked example.
+
+---
+
+## 42. Footer links — use `aria-label`, not a visually hidden span
+
+`umd-element-footer` does not render your contact links. It rebuilds each one: it reads the link's `href`, its `textContent` and its `aria-label`, and creates a new link from them (`elements/source/composite/footer/elements/main-section/row-logo/contact.ts`, `linkWithSpan`). `textContent` includes hidden text, so a screen-reader-only `<span class="sr-only">(opens in a new tab)</span>` becomes part of the visible link text. It fails silently: the markup looks right and the span is hidden in the light DOM.
+
+The rebuilt links always get `target="_blank"`, whatever the original had. The `aria-label` is copied across, so it is the place for the full label.
+
+Confirmed on clarknet.cool.umd.edu (3 December 2026), and in the source at web-components-library 2.1.0.
+
+```html
+<!-- ✓ Correct -->
+<a href="https://example.umd.edu" target="_blank" rel="noopener"
+   aria-label="Example office (opens in a new tab)">Example office</a>
+
+<!-- ✗ Wrong — the hiding class is lost in the footer's shadow copy -->
+<a href="https://example.umd.edu" target="_blank" rel="noopener">
+  Example office <span class="sr-only">(opens in a new tab)</span>
+</a>
+```
+
+Other components rebuild or clone slotted content too (the footer's social links are cloned). Check the rendered page for hidden text that shows.

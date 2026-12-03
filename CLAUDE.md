@@ -57,6 +57,8 @@ All three kinds of project — closely recreating an existing site, overhauling 
 | `tools/build-chrome.py` | Splices a project's `shared/` chrome into every page under `pages/`. `--check` exits non-zero if any page is stale. |
 | `tools/chrome.py` | The library behind it — region contract, `{{ROOT}}` depth expansion, contextual-drawer stamping. Import it from a project's own page generators so both paths emit identical bytes. |
 | `tools/check-themes.py` | Registry-driven `data-theme` validator. |
+| `tools/check-markup.py` | Registry-driven markup checker: attributes and slots a component ignores, deprecated attributes, slots and classes, and markup that hits a known design system bug (`tools/data/ds-known-issues.json`). Exits non-zero on errors. |
+| `tools/update-ds-data.py` | Regenerates `tools/data/ds-data.json` (every attribute, slot and deprecated class the design system source knows) from the submodule. Run on every bump. |
 | `tools/check-class-names.py` | Checks a page's house classes against `RULES.md §40` (`umd-<namespace>-<component>`, full words). Takes `--namespace`. |
 | `tools/gate.py` | Manages the accounts on a project's prototype access gate. Prompts for the password; stores a PBKDF2 hash. |
 
@@ -89,6 +91,64 @@ as securing a page. See the header comment in `scripts/gate.js`.
 
 **Never commit project-specific work into this repo.** Project images, chrome, and overrides belong in the project. This submodule is shared by every project.
 
+## Guidance levels — house vs advisory
+
+This repo serves two audiences: the UMD web team building its own pages, and
+anyone else building with the design system who takes in this documentation.
+Some guidance binds both. Some is how the web team builds, and other people
+are free to decide differently. Each piece of guidance carries one of three
+labels:
+
+| Label | What it means | Who it binds |
+|---|---|---|
+| **Defect** | Renders wrong, renders nothing, or fails silently | Everyone, always |
+| **Accessibility** | Fails WCAG AA, which UMD pages must meet | Everyone, always |
+| **House practice** | How the web team builds: layout, content and editorial judgment | The web team. A suggestion for everyone else |
+
+`COMMON-MISTAKES.md` labels every entry. `RULES.md` and `/evaluate-design` do
+not carry labels yet. Until they do, treat a rule as a Defect when breaking it
+renders wrong or fails silently, and as a House practice when it is a choice
+of layout, density, width or wording.
+
+### The setting
+
+The level is set per project, in the `CLAUDE.md` of the repo the page is
+written to, as a section that reads:
+
+```markdown
+## Guidance level
+
+house
+```
+
+The value is `house` or `advisory`. **When no project sets it, the level is
+`advisory`.** Someone who takes in this documentation without saying who they
+are gets suggestions, not house rules.
+
+The web team's repos are `house`: every project repo the team owns and
+`page-builder-examples`. `/new-project` asks which level a new project gets
+and writes the section.
+
+### What changes with the level
+
+Defect and Accessibility guidance works the same at both levels: fix it when
+building, and report it as an issue when reviewing.
+
+House practices differ:
+
+| | `house` | `advisory` |
+|---|---|---|
+| Choices the builder makes on its own (structure, component, count, width) | Follow house practice | Follow house practice. These are good defaults, and nobody asked for anything else |
+| Content or decisions the author supplied that conflict with a house practice | Change it to fit. Confirm any copy change with the user first | **Keep it.** List a suggestion that says what to change and why |
+| `/evaluate-design` | Reported as an issue. It can make the verdict REVISE | Reported under **Suggestions**. It never changes the verdict |
+
+In `advisory`, write a suggestion as a suggestion: what to change, why, and
+what the reader gains. Don't call it a violation, an error or a rule, and
+don't cite a rule number as the reason. The author's decision stands. The
+eyebrow is the worked example. On a team page, an eyebrow that names the
+parent unit is removed. On someone else's page it stays, with a suggestion
+explaining that the logo already says it.
+
 ## Source of truth hierarchy
 
 Each file has a distinct role — don't duplicate rules across them. When a topic could fit two files, prefer the higher-priority one and reference it from the others.
@@ -101,8 +161,9 @@ Each file has a distinct role — don't duplicate rules across them. When a topi
 6. **`LAYOUT-PATTERNS.md`** — HTML pattern recipes for utility classes and multi-component layouts (rich text, masonry, grids, sticky columns, link-card grids). Reference, not enforcement.
 7. **`.claude/commands/evaluate-design.md`** — design-judgment checks for catching design mistakes (variety, rhythm, dark-theme overuse, watermark adjacency). Not a hard-rule enforcer; complements `RULES.md`.
 8. **`OVERRIDES.md`** — page-specific deviations (shadow injections, page-built classes). Append-only log, not a rule source.
-9. **`REQUIRED-CSS.md`** — commentary on *why* each CSS rule group is needed (no CSS to copy).
-10. **`QA-REFERENCE.md`** — how to check the design system's own QA site (`qa-designteam.umd-servd.com`) for how a component is *supposed* to render. Consult it **before** recording any DS behaviour as broken; it outranks the notes in this repo, which are a translation and can go stale.
+9. **`COMMON-MISTAKES.md`** — field guide to mistakes seen on live DS pages (ClarkNet, the Drupal `umd_terp` sites), ordered by symptom, with how often each was seen. Points to the rule behind each entry; creates no rules of its own. Its short checklist is the quickest pre-publish pass.
+10. **`REQUIRED-CSS.md`** — commentary on *why* each CSS rule group is needed (no CSS to copy).
+11. **`QA-REFERENCE.md`** — how to check the design system's own QA site (`qa-designteam.umd-servd.com`) for how a component is *supposed* to render. Consult it **before** recording any DS behaviour as broken; it outranks the notes in this repo, which are a translation and can go stale.
 
 ## Logos
 
@@ -208,6 +269,18 @@ grep -rnE "web-styles-library(@[0-9.]+)?/css/|web-styles-library/dist/css/" TEMP
 Link `dist/css/` directly. Since 2.1.0 the bundles live there, and `/css/` answers with a 301 to `dist/css/`, so the old path still renders but costs a redirect on each of the nine stylesheets.
 
 Then run the `critical.css` audit below against that same version, and update the version stamp in the `styles/critical.css` header.
+
+Regenerate the checker's data from the new pin, and review the known-issues list:
+
+```bash
+python3 tools/update-ds-data.py
+```
+
+Then open `tools/data/ds-known-issues.json`. For each issue the new version fixes, set `fixed_in`. `check-markup.py` stops reporting it, and the workaround its `workaround_rule` names can be retired.
+
+### Deprecated spacing classes
+
+In 2.1.0 the styles package renamed the vertical spacing classes, and the old names are deprecated aliases: `umd-layout-vertical-landing` → `umd-layout-space-vertical-landing`, with the same rename for `-landing-child`, `-interior` and `-interior-child`. RULES §10 and most pages in this repo and the project repos still use the old names. They work while the alias ships, and `check-markup.py` warns on each one. Moving to the new names is a separate decision, because it touches every page and `RULES.md`. Until then, those warnings are expected.
 
 ### The components pin follows the submodule too
 

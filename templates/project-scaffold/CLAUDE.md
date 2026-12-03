@@ -6,6 +6,16 @@ page builder, vendored as a submodule at `page-builder/`.
 `page-builder/CLAUDE.md` defines the canonical rules — **read it first**. This
 file layers {{PROJECT_SLUG}}-specific guidance on top and does not repeat it.
 
+## Guidance level
+
+advisory
+
+<!-- `house` for a UMD web team project; `advisory` for anyone else. At `house`,
+the web team's house practices are requirements. At `advisory`, they shape the
+choices Claude makes on its own, but the author's content and decisions are kept
+and conflicts are listed as suggestions. Defect and Accessibility guidance applies
+at both. See `page-builder/CLAUDE.md`, "Guidance levels". -->
+
 ## Where to find things
 
 | What | Location |

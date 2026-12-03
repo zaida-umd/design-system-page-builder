@@ -33,6 +33,7 @@ Determine each of the following. **Infer whatever you can; ask the user in a sin
    - Mixed → treat as raw content with the brief text as tone direction.
 3. **Page type** — landing vs interior. Infer from content shape (see Step 3); confirm only if truly ambiguous.
 4. **Peer/reference sites** (new site only, optional) — ask if the user has any in mind. Do not block on the answer.
+5. **Guidance level** — detect, don't ask: the `## Guidance level` section of the target repo's `CLAUDE.md` (`house` or `advisory`), else `advisory`. See `CLAUDE.md` "Guidance levels".
 
 ---
 
@@ -113,6 +114,8 @@ Calibrate the page's overall image strategy to the visual tone: **image-forward*
 
 Run the `/evaluate-design` Step 3 checks against your own plan and **resolve** any issues in the plan before handoff — don't merely flag them. The plan you hand off should already pass.
 
+At `advisory` level, resolve Defect and Accessibility issues, and house-practice issues in choices you made yourself. Where a house practice conflicts with something the author supplied (their copy, an eyebrow, a structure they asked for), keep what they supplied and record a suggestion in the plan's **Suggestions** list instead.
+
 ---
 
 ## Step 5 — Emit the Page Plan and hand off
@@ -132,6 +135,7 @@ The build skill renders the HTML. It must treat a supplied Page Plan as authorit
 - Site: existing (<URL>) | new
 - Visual tone: image-forward | text-focused | restrained
 - Copy source: verbatim | generate
+- Guidance level: house | advisory
 - Image strategy: [one line — e.g. "text-focused: photo hero + footer bookends, imageless body"]
 - Chrome: header logo + nav items · footer · breadcrumb root   (from survey / brief)
 - Tone brief: [one paragraph — voice, audience, visual direction]
@@ -143,6 +147,9 @@ The build skill renders the HTML. It must treat a supplied Page Plan as authorit
 - Slots: slot="…" → [verbatim source text | generation direction]
 - Image: provided <url> | library <tier>/<tag> | none
 - Alternatives considered: [tag] — rejected because …
+
+### Suggestions   (advisory level only; omit at house level)
+- [Section N] [what to change] — [why, and what the reader gains]
 ```
 
 ---
@@ -153,7 +160,7 @@ Both `/build-interior-page` and `/build-landing-page` accept a Page Plan (their 
 
 When invoked with a Page Plan, the build skill must:
 1. Treat the plan's section order and component choices as authoritative.
-2. Honor `copy-source` — verbatim vs generate.
+2. Honor `copy-source` — verbatim vs generate — and `Guidance level`. At `advisory`, don't apply the plan's Suggestions: build what the author supplied, and repeat the Suggestions in the build summary.
 3. Use the surveyed chrome for header/footer/breadcrumb.
 4. Skip its own brief-intake and first-pass component selection (already done here).
 5. Still apply all `RULES.md` mechanical rules, spacing, images, and the override harvest — those remain the build skill's job.

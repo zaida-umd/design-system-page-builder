@@ -103,6 +103,7 @@ Confirm the output path when done. If a preview server is running, verify the pa
 - [ ] No broken logo images — `../images/logos/primary-logo-dark.svg` (header), `../images/logos/footer-logo.svg` (footer)
 - [ ] `copy-source` honored (verbatim copy not paraphrased); `image-source` honored (no forced stock)
 - [ ] `tools/check-themes.py` reports no ERRORs (misspelled `data-theme` values render identically to correct ones)
+- [ ] `tools/check-markup.py` reports no ERRORs (ignored attributes and slots, known design system bugs)
 - [ ] `tools/check-class-names.py` reports no ERRORs (house classes are `umd-<namespace>-…`, full words — RULES.md §40)
 
 ---
@@ -119,6 +120,18 @@ python3 /Users/zjocson/repos/design-system-page-builder/tools/check-themes.py <o
 - **WARNING** — a real theme word the registry does not list for that component. Usually inert; confirm it is deliberate. If it turns out to be genuinely supported, update `registry/` rather than silencing the warning.
 
 Exit code is non-zero only for errors, so warnings will not block a build.
+
+## Markup check (after writing)
+
+Run the registry-driven markup checker on the new page. It catches the mistakes in `COMMON-MISTAKES.md` Part 2 that render without any error: attributes and slots the component ignores, deprecated names and classes, and markup that hits a known design system bug.
+
+```bash
+python3 /Users/zjocson/repos/design-system-page-builder/tools/check-markup.py <output-file>
+```
+
+- **ERROR** — the markup does nothing or renders wrong. Fix it before reporting success. An `ds-*` error names a design system bug and its workaround; apply the workaround.
+- **WARNING** — look at it. `attr-unlisted`, `slot-unlisted` and `attr-value` warnings often mean `registry/` is missing a value the design system supports. If so, verify it in the source and update `registry/` rather than ignoring the warning. `class-deprecated` warnings on `umd-layout-vertical-*` are expected for now (see `CLAUDE.md`, "Deprecated spacing classes").
+- If the page's own script reads a data attribute, pass `--ignore-attr <name>`.
 
 ## Class-name check (after writing)
 

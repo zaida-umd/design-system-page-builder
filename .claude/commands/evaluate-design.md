@@ -15,7 +15,9 @@ If no concept is provided, ask the user to describe the page they want to build.
 1. Read `registry/registry-index.json` — category map and `lookup_by_tag`. Then read the category files relevant to the page's content types (typically heroes, cards, content; add feeds/carousel/quote/etc. as needed).
 2. Read `RULES.md` — full file. The hard layout/spacing/component rules are checked here, not in this command.
 3. Read `LAYOUT-PATTERNS.md` for HTML pattern recipes (rich text, grids, dark sections, masonry).
-4. If a specific page URL is mentioned, fetch it to understand the content.
+4. Read the short checklist at the top of `COMMON-MISTAKES.md`. It lists the mistakes most often seen on live DS sites; run the plan against it as well as the checks below.
+5. **Find the guidance level** (`CLAUDE.md`, "Guidance levels"): look for a `## Guidance level` section in the `CLAUDE.md` of the repo the page belongs to. `house` or `advisory`; if none is found, `advisory`. State the level at the top of the review.
+6. If a specific page URL is mentioned, fetch it to understand the content. Use it for **content and structure only**. Never copy its markup or attributes: live UMD pages carry legacy attributes and hand-built mistakes (`COMMON-MISTAKES.md` 2.1).
 
 ---
 
@@ -43,6 +45,8 @@ Format:
 
 Walk the plan against these design-judgment checks. Each is a *mistake to catch*, not a score. Hard mechanical rules (theme cascade, slot names, spacing classes, full-bleed wrappers) are enforced by `RULES.md` — do not restate them here.
 
+**Every check in this step is a house practice** unless it names a Defect (renders wrong or fails silently) or an Accessibility failure. At `house` level, a house finding is an issue. At `advisory` level it is a suggestion: it goes under **Suggestions** in the output, is worded as a suggestion (what to change, why, what the reader gains; no "violation" or rule numbers as the reason), and never changes the verdict. Content and decisions the author supplied are kept at `advisory` level, however the check reads.
+
 ### Layout rhythm and variety
 
 - **Card-layout variety across multiple card sections.** When a page has more than one card-based section, do not use the same card type for all of them. Mix `umd-element-card` (standard), `umd-element-card-overlay type="image"`, `umd-element-card-overlay` (no image, link-style), `umd-element-card-icon`, and masonry grids so each section reads as visually distinct. Two consecutive sections of standard cards is the most common offender — convert one to image-overlay or masonry. If the page already has imageless overlay cards, prefer image-overlay (not another standard set) for the next card section.
@@ -55,6 +59,8 @@ Walk the plan against these design-judgment checks. Each is a *mistake to catch*
 - **Duplicate card-overlay CTA rows.** When `umd-element-card-overlay` is used to replace a row of standalone CTAs or navigation links — no images, no body copy in the original — and that pattern appears twice on the page, flag it as repetitive. Differentiate the secondary set by converting to `umd-element-card-icon`. Use `icon-link.svg` for internal links, `icon-new-window.svg` for external; use `-dark` icon variants on `data-theme="dark"` cards. Reserve `umd-element-card-overlay` for the set where the content is richer or more featured.
 - **Standalone link rows → card-overlay.** If a section contains only 2–4 standalone navigation links with no supporting body copy, use `umd-element-card-overlay` (no image, with `slot="cta-icon"`) in a grid instead of secondary CTAs in `umd-layout-grid-inline-tablet-rows`. See `LAYOUT-PATTERNS.md` "Link Cards Grid" section.
 - **Item count vs. column count — a soft rule.** Check that a grid's item count fills its columns: 5 tiles in a 3-up grid leaves a 3 + 2 row with a hole at the end, and 7 in a 4-up does the same. Usually the fix is the count (cut or merge an item), the grid (4 tiles → 2-up or 4-up), or a layout built for odd counts (masonry, a feature grid with a span-2 lead). This is a prompt to look, not an error: breaking the grid is fine when the plan does it on purpose — for example, a closing row of action tiles that replaces the visual footer, following the source site's treatment. Flag the uneven row only when nothing in the plan explains it.
+- **Button walls.** Flag any group of more than 3 buttons, or more than one primary button in a group. A long row of buttons is a list of links that needs a home: link cards, rich-text link columns, or the main navigation. Seen on 4 of 22 Drupal home pages (up to 11 in one row). See `COMMON-MISTAKES.md` 1.2.
+- **Pathway runs.** Flag more than 2 consecutive pathways. Parallel items belong in a grid, news in a feed or list, and a pathway should feature one thing. Seen on 6 of 22 Drupal home pages (up to 9 in a row). See `COMMON-MISTAKES.md` 1.3.
 - **Section rhythm.** A landing page should rotate through full-bleed, narrow, wide treatments. Penalize three consecutive sections that share the same width and treatment.
 - **Palate cleansers between heavy bands.** Flag any two adjacent *heavy* sections — dark bands, dense card grids, long pathway runs — with no low-density break between them. The fixes, all proven in real projects: a standalone `umd-element-quote` (locked to `umd-layout-space-horizontal-normal`), a 3-up imageless stat row, a full-bleed `umd-layout-image-expand` + featured quote as a mid-page reset, or a whitespace intro (eyebrow + rich text in a narrow lock). Quotes and stats are not filler — they are the breathing room that makes the heavy sections land.
 
@@ -79,6 +85,7 @@ Walk the plan against these design-judgment checks. Each is a *mistake to catch*
 - **Hero text alignment continuity.** When the element directly below the hero is centered (a `umd-element-section-intro`, which is always centered), the hero should also be centered (`data-layout-text="center"`). Mismatched alignment between hero and the section directly under it reads as accidentally inconsistent. Flag a left-aligned hero followed immediately by a centered section-intro (or vice versa).
 - **Standard hero theme follows its neighbour.** On `umd-element-hero data-display="standard"`, `data-theme` only changes phones: dark puts the headline in white on a black block below the photo, light puts it in black on the page background. Tablet and up are identical. So pick the theme by the section directly below: dark when that section is a dark band (the black carries on into it), light when it is light (a dark hero there leaves an isolated black block on phones). This is a house opinion, not a hard rule — flag a mismatch and let the author decide.
 - **Hero stuffing — pull body copy into a section-intro.** Flag heroes that try to carry: a multi-line subhead in `slot="text"`, hierarchical text (separate title + body + tagline), or more than 2 CTAs in `slot="actions"`. Move the body copy and CTA row into a `umd-element-section-intro` directly below the hero. Hero keeps the page title (and at most one primary CTA). See `RULES.md §22` and `LAYOUT-PATTERNS.md` "Hero + section-intro split".
+- **Hero eyebrow as org chart.** Flag a hero eyebrow that names the parent unit or institution ("Division of Student Affairs", "University of Maryland"). The header logo already says it. Leave the eyebrow empty or use a short category (`RULES.md §13`). Seen on 12 of 22 Drupal home pages. See `COMMON-MISTAKES.md` 1.1.
 - **Overlay-card height — `size-large`.** A **feature** overlay card (the span-2 card in a feature grid, the card in a sticky column, a lone overlay leading its section) **always** gets `class="size-large"`. Flag any feature without it as an error (`RULES.md` "A feature overlay card always gets `.size-large`"). Beyond features: when `umd-element-card-overlay type="image"` cards are the primary visual of a section (e.g. a 2-up principles grid), add `class="size-large"` so the image gets vertical room (min-height 320 → 560px, shipped upstream — no per-page CSS). Flag primary overlay-card grids left at default height where the image crops too tight; skip it for compact card rows, and never combine it with masonry. See `LAYOUT-PATTERNS.md` "Overlay-Card Grids".
 - **Grid gap vs. no-gap.** No-gap grids (`umd-layout-grid-columns-*`) read as one continuous photo mosaic; gapped grids (`umd-layout-grid-gap-*`, 32px) read as discrete tiles. Choose no-gap for edge-to-edge image-overlay walls, gapped for separated or standard cards. Never hand-roll a no-gap grid class — the upstream `umd-layout-grid-columns-*` already exist. See `LAYOUT-PATTERNS.md` "Overlay-Card Grids".
 - **Card content stays in its card — unless the list earns its own section.** When a card carries a short link list (3–5 items) plus its intro sentence, lift the list out into rich-text columns and the row splits into two unrelated patterns for no gain. Keep it in the card. The judgment flips when the list is genuinely long, or when the content designs better as its own thing — a 12-item resource index, a set that wants grouping headers or two columns of its own. Then rich text or an accordion is the better home and the card was the wrong container. The mistake to catch is **assuming** either direction: decomposing a short list because rich text feels tidier, or cramming a long one into a card because it started there.
@@ -86,6 +93,12 @@ Walk the plan against these design-judgment checks. Each is a *mistake to catch*
 - **Legibility inside a themed component, not just across the page.** Dark-theme guidance above is about how much dark a page carries. This is narrower: check that a themed variant is actually readable. `umd-element-stat data-display="block" data-theme="dark"` renders its label text unreadably; imageless overlay cards on a light band are fine because the card supplies its own dark face. When a component offers a themed card variant, look at the label and body colours it produces before choosing it — the number or headline usually survives the theme while the supporting text does not.
 - **Feeds for time-sensitive, hand-authored for evergreen.** Use feed components (`umd-feed-news`, `umd-feed-events-list`) only for content that genuinely updates (news, events) — and hand-authored components (cards, carousels, pathways) for evergreen content, even when a feed *could* render it. A feed of static content goes stale-looking; hand-authored "latest news" goes stale in fact. Flag the mismatch in either direction. (Feeds also require a server context — CORS blocks them on localhost.)
 - **Extend rather than force-fit.** When content genuinely has no DS component (a Venn diagram, a filterable timeline, chart infographics), flag any plan that bends a DS component far outside its intent. The right move is a purpose-built light-DOM component — documented in `OVERRIDES.md` — after first checking `OVERRIDES.md` for an existing page-built class that already solves it. A contorted DS component reads worse than an honest custom one.
+
+### Accessibility of the composition
+
+- **Heading outline.** Check the plan's heading levels: one `h1` (hero headline), `h2` for sections, `h3` for item titles inside a section. Flag card or pathway titles at the same level as their section heading, dates or labels set as headings for size, skipped levels, and empty headings. See `COMMON-MISTAKES.md` 1.10.
+- **Words in images.** Flag images that carry text, logos used as social links, QR codes, and line icons scaled up as card photos. Put the words in live text. See `COMMON-MISTAKES.md` 1.7.
+- **Link text.** Flag "Click here", and repeated "Learn more" labels on one page. See `COMMON-MISTAKES.md` 1.11.
 
 ### Source copy
 
@@ -131,18 +144,23 @@ Produce a brief in this format:
 ```
 ## Design Review: [Page Title]
 **Date:** [today's date]
+**Guidance level:** house | advisory
 
 ### Component Plan
 [Section-by-section plan from Step 2]
 
 ### Design Checks
-[Issues caught from Step 3 — or "no issues" if clean. Be specific: name the section, the problem, and the fix.]
+[Issues caught from Step 3 — or "no issues" if clean. Be specific: name the section, the problem, and the fix. Label each Defect, Accessibility or House practice. At `advisory` level, list only Defect and Accessibility findings here.]
+
+### Suggestions
+[`advisory` level only: the house-practice findings, each as what to change, why, and what the reader gains. Omit this section at `house` level.]
 
 ### Component-specific risks
 [Bulleted list from Step 4 of rules that apply to chosen components]
 
 ### Recommendation
 [PROCEED — plan is sound] OR [REVISE — see issues above]
+At `advisory` level, only Defect and Accessibility issues can make it REVISE. Suggestions never do.
 ```
 
 No score. The recommendation is binary: either the plan has design issues that need fixing, or it doesn't.

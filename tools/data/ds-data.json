@@ -1,0 +1,527 @@
+{
+  "_meta": {
+    "generated_by": "tools/update-ds-data.py",
+    "components_version": "2.1.0",
+    "note": "Generated from the design-system submodule. Do not edit by hand; re-run the script after a submodule bump."
+  },
+  "attributes": {
+    "current": [
+      "data-admissions",
+      "data-alert-off",
+      "data-alert-url",
+      "data-animation",
+      "data-days-to-hide",
+      "data-decoration-line",
+      "data-display",
+      "data-email",
+      "data-events",
+      "data-facebook",
+      "data-feed-type",
+      "data-filter-group-ids",
+      "data-gift",
+      "data-id",
+      "data-ids",
+      "data-image-expand",
+      "data-layout-alignment",
+      "data-layout-column-count",
+      "data-layout-fixed",
+      "data-layout-height",
+      "data-layout-hidden",
+      "data-layout-image-position",
+      "data-layout-image-scaled",
+      "data-layout-interior",
+      "data-layout-lock",
+      "data-layout-position",
+      "data-layout-rerender",
+      "data-layout-reverse",
+      "data-layout-row-count",
+      "data-layout-space-horizontal",
+      "data-layout-text",
+      "data-lazy-load",
+      "data-loading-priority",
+      "data-media-trained",
+      "data-news",
+      "data-print",
+      "data-remove-entry-ids",
+      "data-schools",
+      "data-search",
+      "data-search-type",
+      "data-theme",
+      "data-title",
+      "data-token",
+      "data-twitter",
+      "data-union",
+      "data-url",
+      "data-visual-bordered",
+      "data-visual-campaign",
+      "data-visual-icon",
+      "data-visual-icon-seal",
+      "data-visual-image-aligned",
+      "data-visual-open",
+      "data-visual-play",
+      "data-visual-size",
+      "data-visual-text-toggle",
+      "data-visual-time",
+      "data-visual-transparent"
+    ],
+    "deprecated": [
+      "aligned",
+      "alignment",
+      "border",
+      "categories",
+      "data-state",
+      "data-type",
+      "days-to-hide",
+      "display",
+      "display-type",
+      "fixed",
+      "has-line",
+      "hasLogo",
+      "icon",
+      "image-position",
+      "image-scaled",
+      "include-separator",
+      "isStickyFirst",
+      "layout",
+      "lazyload",
+      "not",
+      "option-full-screen",
+      "position-top",
+      "quote",
+      "resize",
+      "row-count",
+      "show-count",
+      "show-time",
+      "size",
+      "state",
+      "styleProps",
+      "text-center",
+      "theme",
+      "token",
+      "transparent",
+      "type",
+      "union"
+    ],
+    "other_read": [
+      "alt",
+      "animation-time",
+      "animation-trigger",
+      "aria-controls",
+      "aria-expanded",
+      "aria-label",
+      "autoplay",
+      "color",
+      "content-slot",
+      "controls",
+      "data-active",
+      "data-animating",
+      "data-content-visible",
+      "data-direction",
+      "data-expanded",
+      "data-featured",
+      "data-headline",
+      "data-index",
+      "data-lazy-src",
+      "data-lazy-srcset",
+      "desktop-count",
+      "desktop-size",
+      "disabled",
+      "download",
+      "grid-gap-pixels",
+      "hint",
+      "href",
+      "id",
+      "image-scaled",
+      "left-button",
+      "max-count",
+      "mobile-breakpoint",
+      "mobile-hint",
+      "name",
+      "right-button",
+      "role",
+      "slot",
+      "src",
+      "srcset",
+      "sticky",
+      "style",
+      "styled",
+      "tablet-count",
+      "tablet-size",
+      "target",
+      "title"
+    ]
+  },
+  "slots": {
+    "current": [
+      "actions",
+      "additional",
+      "additional-contact",
+      "address",
+      "association",
+      "attribution",
+      "attribution-sub-text",
+      "blocks",
+      "bluesky",
+      "breadcrumb",
+      "breadcrumb-copy",
+      "caption",
+      "cards",
+      "children-slides",
+      "column-center",
+      "column-left",
+      "column-right",
+      "contact-links",
+      "content",
+      "cta-icon",
+      "date",
+      "description",
+      "dropdown-callout",
+      "dropdown-links",
+      "email",
+      "end-date-iso",
+      "end-time",
+      "event-list",
+      "eyebrow",
+      "featured",
+      "headline",
+      "headlines",
+      "highlight",
+      "highlight-attribution",
+      "image",
+      "images",
+      "information",
+      "job-title",
+      "link-column-one",
+      "link-column-three",
+      "link-column-two",
+      "linkedin",
+      "location",
+      "logo",
+      "main-navigation",
+      "name",
+      "paths",
+      "phone",
+      "primary-link",
+      "primary-slide-content",
+      "primary-slide-links",
+      "primary-slide-secondary-links",
+      "pronouns",
+      "quote",
+      "slides",
+      "social-links",
+      "start-date-iso",
+      "start-time",
+      "static-column",
+      "stats",
+      "sticky-column",
+      "sub-text",
+      "substack",
+      "tabs",
+      "text",
+      "texts",
+      "utility-links",
+      "utility-navigation",
+      "video"
+    ],
+    "deprecated": [
+      "background-image",
+      "body",
+      "call-to-action",
+      "contact-address",
+      "contact-headline",
+      "plain-text",
+      "stat",
+      "wrapping-text"
+    ]
+  },
+  "deprecated_classes": {
+    "umd-eyebrow-ribbon": {
+      "use": "umd-text-decoration-eyebrow",
+      "source": "styles/source/element/text/decoration.ts"
+    },
+    "umd-fadein-underline-black": {
+      "use": "(see source)",
+      "source": "styles/source/animation/line.ts"
+    },
+    "umd-fadein-underline-gold": {
+      "use": "(see source)",
+      "source": "styles/source/animation/line.ts"
+    },
+    "umd-fadein-underline-gray": {
+      "use": "(see source)",
+      "source": "styles/source/animation/line.ts"
+    },
+    "umd-fadein-underline-red": {
+      "use": "(see source)",
+      "source": "styles/source/animation/line.ts"
+    },
+    "umd-fadein-underline-white": {
+      "use": "(see source)",
+      "source": "styles/source/animation/line.ts"
+    },
+    "umd-forms-actions-outline": {
+      "use": "umd-action-outline-large-white",
+      "source": "styles/source/element/action/outline.ts"
+    },
+    "umd-forms-actions-primary": {
+      "use": "umd-action-primary-large-white",
+      "source": "styles/source/element/action/primary.ts"
+    },
+    "umd-forms-choices-wrapper": {
+      "use": "umd-field-radio-wrapper",
+      "source": "styles/source/element/field/radio.ts"
+    },
+    "umd-forms-datetime-wrapper": {
+      "use": "umd-field-input-date-time-wrapper",
+      "source": "styles/source/element/field/input.ts"
+    },
+    "umd-forms-file-wrapper": {
+      "use": "umd-field-file-wrapper",
+      "source": "styles/source/element/field/file.ts"
+    },
+    "umd-forms-layout": {
+      "use": "umd-layout-background-wrap-light",
+      "source": "styles/source/layout/background/wrap.ts"
+    },
+    "umd-forms-layout-fieldset-list": {
+      "use": "umd-field-set-wrapper",
+      "source": "styles/source/element/field/set.ts"
+    },
+    "umd-forms-layout-headline-with-action": {
+      "use": "umd-layout-grid-inline-stretch",
+      "source": "styles/source/layout/grid/inline.ts"
+    },
+    "umd-forms-layout-wrapper-search-submit": {
+      "use": "umd-field-input-search-wrapper",
+      "source": "styles/source/element/field/input.ts"
+    },
+    "umd-forms-select-wrapper": {
+      "use": "umd-field-select-wrapper",
+      "source": "styles/source/element/field/select.ts"
+    },
+    "umd-forms-time-wrapper": {
+      "use": "umd-field-input-time-wrapper",
+      "source": "styles/source/element/field/input.ts"
+    },
+    "umd-grid": {
+      "use": "umd-layout-grid-columns-two",
+      "source": "styles/source/layout/grid/base.ts"
+    },
+    "umd-grid-animation": {
+      "use": "umd-animation-grid",
+      "source": "styles/source/animation/nested-elements.ts"
+    },
+    "umd-grid-border": {
+      "use": "(see source)",
+      "source": "styles/source/layout/grid/border.ts"
+    },
+    "umd-grid-border-dark": {
+      "use": "(see source)",
+      "source": "styles/source/layout/grid/border.ts"
+    },
+    "umd-grid-column-double": {
+      "use": "umd-layout-grid-child-size-double",
+      "source": "styles/source/layout/grid/child.ts"
+    },
+    "umd-grid-fade-in": {
+      "use": "umd-animation-transition-fade-bottom",
+      "source": "styles/source/animation/transition.ts"
+    },
+    "umd-grid-four": {
+      "use": "umd-layout-grid-columns-four",
+      "source": "styles/source/layout/grid/base.ts"
+    },
+    "umd-grid-four-border": {
+      "use": "(see source)",
+      "source": "styles/source/layout/grid/border.ts"
+    },
+    "umd-grid-four-border-dark": {
+      "use": "(see source)",
+      "source": "styles/source/layout/grid/border.ts"
+    },
+    "umd-grid-gap": {
+      "use": "umd-layout-grid-gap-two",
+      "source": "styles/source/layout/grid/gap.ts"
+    },
+    "umd-grid-gap-four": {
+      "use": "umd-layout-grid-gap-four",
+      "source": "styles/source/layout/grid/gap.ts"
+    },
+    "umd-grid-gap-four-center": {
+      "use": "umd-layout-grid-gap-four-large-centered",
+      "source": "styles/source/layout/grid/gap.ts"
+    },
+    "umd-grid-gap-four-large": {
+      "use": "umd-layout-grid-gap-four-large",
+      "source": "styles/source/layout/grid/gap.ts"
+    },
+    "umd-grid-gap-masonry": {
+      "use": "umd-layout-grid-masonry",
+      "source": "styles/source/layout/grid/masonary.ts"
+    },
+    "umd-grid-gap-stacked": {
+      "use": "umd-layout-grid-gap-stacked",
+      "source": "styles/source/layout/grid/gap.ts"
+    },
+    "umd-grid-gap-three": {
+      "use": "umd-layout-grid-gap-three",
+      "source": "styles/source/layout/grid/gap.ts"
+    },
+    "umd-grid-gap-three-large": {
+      "use": "umd-layout-grid-gap-three-large",
+      "source": "styles/source/layout/grid/gap.ts"
+    },
+    "umd-grid-gap-three-offset": {
+      "use": "umd-layout-grid-offset-three",
+      "source": "styles/source/layout/grid/offset.ts"
+    },
+    "umd-grid-row-mobile-tablet": {
+      "use": "umd-layout-grid-inline-tablet-rows",
+      "source": "styles/source/layout/grid/inline.ts"
+    },
+    "umd-grid-three": {
+      "use": "umd-layout-grid-columns-three",
+      "source": "styles/source/layout/grid/base.ts"
+    },
+    "umd-grid-three-border": {
+      "use": "(see source)",
+      "source": "styles/source/layout/grid/border.ts"
+    },
+    "umd-grid-three-border-dark": {
+      "use": "(see source)",
+      "source": "styles/source/layout/grid/border.ts"
+    },
+    "umd-layout-background-box": {
+      "use": "umd-layout-background-highlight",
+      "source": "styles/source/layout/background/highlight.ts"
+    },
+    "umd-layout-background-color": {
+      "use": "(see source)",
+      "source": "styles/source/layout/background/full.ts"
+    },
+    "umd-layout-background-color-dark": {
+      "use": "(see source)",
+      "source": "styles/source/layout/background/full.ts"
+    },
+    "umd-layout-background-quater-color": {
+      "use": "umd-layout-background-quarter-{theme}",
+      "source": "styles/source/layout/background/quarter.ts"
+    },
+    "umd-layout-element-alignment-center": {
+      "use": "umd-layout-alignment-block-center",
+      "source": "styles/source/layout/alignment/block.ts"
+    },
+    "umd-layout-headline-large": {
+      "use": "umd-layout-space-vertical-headline-large",
+      "source": "styles/source/layout/space/vertical.ts"
+    },
+    "umd-layout-headline-medium": {
+      "use": "umd-layout-space-vertical-headline-medium",
+      "source": "styles/source/layout/space/vertical.ts"
+    },
+    "umd-layout-interior-navigation": {
+      "use": "umd-layout-space-columns-left",
+      "source": "styles/source/layout/space/columns.ts"
+    },
+    "umd-layout-interior-sidebar": {
+      "use": "umd-layout-space-columns-right",
+      "source": "styles/source/layout/space/columns.ts"
+    },
+    "umd-layout-text-alignment-center": {
+      "use": "text-center",
+      "source": "styles/source/layout/alignment/inline.ts"
+    },
+    "umd-layout-vertical-interior": {
+      "use": "umd-layout-space-vertical-interior",
+      "source": "styles/source/layout/space/vertical.ts"
+    },
+    "umd-layout-vertical-interior-child": {
+      "use": "umd-layout-space-vertical-interior-child",
+      "source": "styles/source/layout/space/vertical.ts"
+    },
+    "umd-layout-vertical-landing": {
+      "use": "umd-layout-space-vertical-landing",
+      "source": "styles/source/layout/space/vertical.ts"
+    },
+    "umd-layout-vertical-landing-child": {
+      "use": "umd-layout-space-vertical-landing-child",
+      "source": "styles/source/layout/space/vertical.ts"
+    },
+    "umd-loader": {
+      "use": "umd-animation-loader-dots",
+      "source": "styles/source/animation/loader.ts"
+    },
+    "umd-lock": {
+      "use": "umd-layout-space-horizontal-larger",
+      "source": "styles/source/layout/space/horizontal.ts"
+    },
+    "umd-lock-extra-small": {
+      "use": "umd-layout-space-horizontal-small",
+      "source": "styles/source/layout/space/horizontal.ts"
+    },
+    "umd-lock-full": {
+      "use": "umd-layout-space-horizontal-full",
+      "source": "styles/source/layout/space/horizontal.ts"
+    },
+    "umd-lock-small": {
+      "use": "umd-layout-space-horizontal-large",
+      "source": "styles/source/layout/space/horizontal.ts"
+    },
+    "umd-lock-smaller": {
+      "use": "umd-layout-space-horizontal-normal",
+      "source": "styles/source/layout/space/horizontal.ts"
+    },
+    "umd-lock-smallest": {
+      "use": "umd-layout-space-horizontal-smallest",
+      "source": "styles/source/layout/space/horizontal.ts"
+    },
+    "umd-media-with-caption": {
+      "use": "umd-layout-alignment-block-stacked",
+      "source": "styles/source/layout/alignment/block.ts"
+    },
+    "umd-pills": {
+      "use": "umd-pill-list",
+      "source": "styles/source/element/text/cluster.ts"
+    },
+    "umd-slidein-underline-black": {
+      "use": "(see source)",
+      "source": "styles/source/animation/line.ts"
+    },
+    "umd-slidein-underline-gold": {
+      "use": "(see source)",
+      "source": "styles/source/animation/line.ts"
+    },
+    "umd-slidein-underline-gray-red": {
+      "use": "(see source)",
+      "source": "styles/source/animation/line.ts"
+    },
+    "umd-slidein-underline-graydark-red": {
+      "use": "(see source)",
+      "source": "styles/source/animation/line.ts"
+    },
+    "umd-slidein-underline-red": {
+      "use": "(see source)",
+      "source": "styles/source/animation/line.ts"
+    },
+    "umd-slidein-underline-white": {
+      "use": "(see source)",
+      "source": "styles/source/animation/line.ts"
+    },
+    "umd-tailwing-right-headline": {
+      "use": "umd-text-line-trailing-dark",
+      "source": "styles/source/element/text/line.ts"
+    },
+    "umd-tailwings-headline": {
+      "use": "umd-text-line-tailwing",
+      "source": "styles/source/element/text/line.ts"
+    },
+    "umd-text-simple": {
+      "use": "(see source)",
+      "source": "styles/source/element/text/rich.ts"
+    },
+    "umd-text-simple-large": {
+      "use": "(see source)",
+      "source": "styles/source/element/text/rich.ts"
+    }
+  }
+}

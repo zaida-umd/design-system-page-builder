@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QA: Hero Eyebrow Contrast — University of Maryland</title>
+
+  <!-- ============================================================
+       UMD Critical CSS — Hybrid CDN + Local
+       MUST precede cdn.js. If cdn.js loads first, elements upgrade
+       before :defined rules exist and container-type never gets set.
+
+       Load order:
+         <link> CDN bundles → <style> local subset → <script> cdn.js
+
+       Browsers block on stylesheet fetches before parsing the script
+       tag, so all CSS — both upstream and local — applies before
+       custom elements upgrade.
+
+       SOURCE OF TRUTH: styles/critical.css
+       The inline <style> block is a verbatim copy of styles/critical.css.
+       When updating, edit styles/critical.css first, then copy here.
+       See REQUIRED-CSS.md for what each rule does and why.
+  ============================================================ -->
+  <link rel="stylesheet" href="https://unpkg.com/@universityofmaryland/web-styles-library@2.1.0/dist/css/font-faces.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/@universityofmaryland/web-styles-library@2.1.0/dist/css/tokens.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/@universityofmaryland/web-styles-library@2.1.0/dist/css/base.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/@universityofmaryland/web-styles-library@2.1.0/dist/css/typography.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/@universityofmaryland/web-styles-library@2.1.0/dist/css/element.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/@universityofmaryland/web-styles-library@2.1.0/dist/css/web-components.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/@universityofmaryland/web-styles-library@2.1.0/dist/css/layout.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/@universityofmaryland/web-styles-library@2.1.0/dist/css/animation.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/@universityofmaryland/web-styles-library@2.1.0/dist/css/accessibility.min.css">
+  <style>
+    /* ============================================================
+       1. COMPONENT REGISTRATION GAP-FILLS
+       Re-add :defined rules for components missing from upstream
+       web-components.min.css. As those land upstream, drop these.
+       ============================================================ */
+
+    /* umd-element-utility-header — RETIRED 2026-09-08: the tag does not exist.
+       It was never a component, in any version — the design system's only
+       utility-bar tag is umd-element-navigation-utility, which is what actually
+       renders the UMD flag / "A Top 20 Public Research University" band. These
+       rules were written on the assumption that a real component had been left
+       out of web-components.min.css, so they gap-filled a phantom: the element
+       never upgraded, :not(:defined) always matched, and it sat on every page
+       at height 0 with no children. Do NOT re-add. If you want the band, use
+       umd-element-navigation-utility (data-alert-off="true" hides its alert
+       strip, which is how TEMPLATE.html has always rendered it). */
+
+    /* umd-element-carousel* — RETIRED (upstream since web-styles-library@1.8.14): all six
+       variants (plus new umd-element-carousel-people) now ship in upstream
+       web-components.min.css with content-visibility: auto + min-height
+       placeholder sizing. Do NOT re-add — a local content-visibility: hidden
+       loads after the CDN link at equal specificity, overrides the upstream
+       placeholder, and reintroduces layout shift. */
+
+    /* umd-layout-image-expand — :not(:defined) hiding + placeholder sizing
+       landed upstream in v1.8.14. display:block and width:100% remain
+       project-specific (collapses without them; upstream sets neither). */
+    umd-layout-image-expand {
+      display: block;
+      container-type: inline-size;
+      width: 100%;
+    }
+
+    /* Project-specific spacing for breadcrumb (not a default in upstream). */
+    umd-element-breadcrumb:defined { margin-top: 16px; }
+
+
+    /* ============================================================
+       2. WATERMARK DECORATION
+       ============================================================ */
+    :is(.umd-text-decoration-watermark, .umd-watermark, .umd-watermark-dark) > * {
+      position: absolute;
+      top: 20px;
+      left: -2%;
+      color: #f1f1f1;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: min(calc(44px + 13vw), 240px);
+      line-height: 0;
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+    }
+    :is(.umd-text-decoration-watermark, .umd-watermark):not(.umd-watermark-dark) > * {
+      opacity: 0.6;
+      z-index: -1;
+    }
+    .umd-watermark-dark > * {
+      opacity: 0.12;
+      z-index: inherit;
+    }
+    @keyframes slide-in-from-left {
+      from { transform: translate(-15vw); }
+      to   { transform: translate(0); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: scroll()) {
+        :is(.umd-text-decoration-watermark, .umd-watermark, .umd-watermark-dark) > * {
+          animation: slide-in-from-left forwards;
+          animation-timeline: view();
+          animation-range-start: 0;
+          animation-range-end: 100vh;
+          transform: translate(-15vw);
+        }
+      }
+    }
+
+
+    /* ============================================================
+       3. LAYOUT AUGMENTATIONS
+       Extra properties on upstream layout classes that layout.min.css
+       doesn't include. These cascade over the upstream rules.
+       ============================================================ */
+
+    /* Upstream sets max-width/padding correctly. These extra properties are
+       required for watermark positioning and the internal @container query
+       used by umd-element-section-intro-wide. */
+    .umd-layout-space-horizontal-larger {
+      position: relative;
+      container-type: inline-size;
+      isolation: isolate;
+    }
+
+    /* Upstream omits align-items and flex-shrink on the columns-left layout.
+       align-items: flex-start prevents variable-height sidebar from stretching;
+       flex-shrink: 0 keeps the fixed 242px sidebar width under constraint.
+       Breakpoint matches upstream desktop.min (1024px) after DSYS-3063 fix —
+       sidebar width/margin moved from tablet.min (768px) to desktop.min. */
+    @media (min-width: 1024px) {
+      .umd-layout-space-columns-left { align-items: flex-start; }
+      .umd-layout-space-columns-left > *:first-child { flex-shrink: 0; }
+    }
+
+
+    /* ============================================================
+       4. BACKGROUND-FULL-DARK — MATCH THE CMS (80px MAX)
+       layout.min.css serializes the highDef breakpoint as
+       @media([object Object]) — ignored by browsers — because
+       background/full.ts:42 uses media.queries.highDef (the whole
+       object) instead of media.queries.highDef.min. Production
+       therefore never reaches the 104px step, and this rule now
+       mirrors what production renders: 48px mobile, 80px tablet+.
+       ============================================================ */
+    .umd-layout-background-full-dark {
+      background-color: #000000;
+      padding: 48px 0;
+    }
+    @media (min-width: 768px) {
+      .umd-layout-background-full-dark { padding: 80px 0; }
+    }
+    /* No highDef step. Upstream's 104px highDef rule is the broken one above,
+       so the CMS never applies it: dark sections top out at 80px there, and two
+       stacked dark sections meet with 160px (80 + 80) between their content.
+       Restoring the 104px step here would make every page roomier than the CMS
+       it mocks up. Matched against QA components/pathways, Overlay: White Theme. */
+
+
+    /* ============================================================
+       5. MASONRY SECTION-INTRO COMPANION
+       The base .umd-layout-grid-masonry class is provided by layout.min.css (CDN).
+       This rule compensates for masonry's negative top margin when a section
+       intro immediately precedes it — layout.min.css does not include this fix.
+       ============================================================ */
+    @media (min-width: 768px) {
+      umd-element-section-intro + .umd-layout-grid-masonry,
+      umd-element-section-intro-wide + .umd-layout-grid-masonry { padding-top: 32px; }
+    }
+    @media (min-width: 1024px) {
+      umd-element-section-intro + .umd-layout-grid-masonry,
+      umd-element-section-intro-wide + .umd-layout-grid-masonry { padding-top: 40px; }
+    }
+
+
+    /* ============================================================
+       6. COLOR UTILITIES — not in upstream tokens or typography bundles
+       ============================================================ */
+    .text-black { color: #000; }
+    /* .umd-text-rich-advanced * (§7) paints every descendant #454545 at the same
+       (0,1,0) specificity as this utility but later in the file, so a bare
+       .text-black loses inside editorial body copy. Scope it so it wins. */
+    .umd-text-rich-advanced .text-black { color: #000; }
+    .text-white { color: #ffffff; }
+
+
+    /* ============================================================
+       7. RICH TEXT ADVANCED — editorial body copy
+       Light and dark variants. 18px with link hover styles. The 1.5em here
+       reaches bare wrapper children, not <p>: upstream dropped its rich-text
+       p rule, so paragraphs take the base p line-height at 18px: 1.375 below
+       1024px (24.75px) and 1.55 from 1024px up (27.9px).
+
+       NOTE: element.min.css (linked in TEMPLATE.html) now ships
+       .umd-text-rich-advanced with the same base sizing and link
+       animation. This section is kept as an intentional DELTA:
+       upstream only colors list content #454545; we force it on
+       all descendants. Do not delete without visual verification.
+       ============================================================ */
+
+    /* Light variant */
+    .umd-text-rich-advanced {
+      font-size: 18px;
+      line-height: 1.5em;
+    }
+    .umd-text-rich-advanced * {
+      color: #454545;
+    }
+    .umd-text-rich-advanced > * {
+      font-size: 18px;
+      margin-top: 24px;
+    }
+    .umd-text-rich-advanced > *:first-child {
+      margin-top: 0;
+    }
+    .umd-text-rich-advanced a {
+      text-decoration: none;
+      color: #000000;
+      background-image: linear-gradient(#000000, #000000);
+      position: relative;
+      background-position: left calc(100% - 1px);
+      background-repeat: no-repeat;
+      background-size: 100% 1px;
+      transition: color 0.5s, background-size 0.5s, background-image 0.5s, background-position 0.5s;
+    }
+    .umd-text-rich-advanced a:hover,
+    .umd-text-rich-advanced a:focus {
+      background-image: linear-gradient(#E21833, #E21833);
+    }
+
+    /* Dark variant */
+    .umd-text-rich-advanced-dark {
+      font-size: 18px;
+      line-height: 1.5em;
+    }
+    .umd-text-rich-advanced-dark p,
+    .umd-text-rich-advanced-dark li { color: #ffffff; }
+    .umd-text-rich-advanced-dark a {
+      text-decoration: none;
+      color: #ffffff;
+      background-image: linear-gradient(#ffffff, #ffffff);
+      position: relative;
+      background-position: left calc(100% - 1px);
+      background-repeat: no-repeat;
+      background-size: 100% 1px;
+      transition: color 0.5s, background-size 0.5s, background-image 0.5s, background-position 0.5s;
+    }
+    .umd-text-rich-advanced-dark a:hover,
+    .umd-text-rich-advanced-dark a:focus {
+      background-image: linear-gradient(#FFD200, #FFD200);
+    }
+
+
+    /* ============================================================
+       8. INTERIOR PAGE LAYOUT UTILITIES
+       ============================================================ */
+
+    /* Content column max-width (Tailwind utility) */
+    .max-w-\[800px\] { max-width: 800px; }
+
+
+    /* ============================================================
+       9. IMAGE-EXPAND CONTENT UTILITIES
+       Classes for div[slot="content"] inside umd-layout-image-expand.
+       ============================================================ */
+    .max-w-\[480px\] { max-width: 480px; }
+    .w-full          { width: 100%; }
+    .block           { display: block; }
+    .mr-auto         { margin-right: auto; }
+    .ml-auto         { margin-left: auto; }
+    .pl-md           { padding-left: 24px; }
+
+    :is(.umd-text-line-adjustent, .umd-adjacent-line-text) { position: relative; }
+    :is(.umd-text-line-adjustent, .umd-adjacent-line-text)::before {
+      content: "";
+      display: block;
+      position: absolute;
+      top: 0;
+      width: 2px;
+      height: 100%;
+      background-color: #E21833;
+      left: -24px;
+    }
+
+    /* Body copy on dark/image backgrounds — white text, animated underline links */
+    .umd-text-rich-simple-large-dark {
+      font-size: 18px;
+      line-height: 1.5em;
+      color: #ffffff;
+    }
+    .umd-text-rich-simple-large-dark * { color: #ffffff; }
+    .umd-text-rich-simple-large-dark > * { font-size: 18px; margin-top: 24px; }
+    .umd-text-rich-simple-large-dark > *:first-child { margin-top: 0; }
+    .umd-text-rich-simple-large-dark a {
+      text-decoration: none;
+      color: #ffffff;
+      background-image: linear-gradient(#ffffff, #ffffff);
+      position: relative;
+      background-position: left calc(100% - 1px);
+      background-repeat: no-repeat;
+      background-size: 100% 1px;
+      transition: color 0.5s, background-size 0.5s, background-image 0.5s, background-position 0.5s;
+    }
+    .umd-text-rich-simple-large-dark a:hover,
+    .umd-text-rich-simple-large-dark a:focus {
+      background-image: linear-gradient(#FFD200, #FFD200);
+    }
+
+
+    /* ============================================================
+       10. STICKY COLUMNS UTILITIES
+       Spacing tokens for slot content inside umd-element-sticky-columns.
+       ============================================================ */
+    .mb-md { margin-bottom: 24px; }
+    .mb-sm { margin-bottom: 16px; }
+
+
+    /* ============================================================
+       11. UTILITY NAVIGATION / SHELL-ITEM LINK STYLES
+       The shadow DOM ::slotted(*) only reaches div[slot="utility-navigation"],
+       NOT descendants — all link and separator styles must live here.
+
+       Canonical production pattern (matches umd.edu markup):
+       - Slot container: plain <div slot="utility-navigation">
+       - Each item: div.umd-shell-utility-item > div.umd-shell-utility-actions
+                    > a.umd-sans-smaller (or button for dropdowns)
+       - Dropdown: sibling div.umd-shell-utility-links[aria-hidden] panel
+
+       THREE LAYERS — keep them separate:
+       A. BASE (unscoped) — the reusable .umd-shell-utility-item pattern.
+          Used in the nav-header utility slot AND reused in pathway /
+          banner-promo / section-intro action slots (RULES.md §5). These
+          rules MUST stay unscoped or the reuse renders unstyled.
+       B. NAV-HEADER (scoped) — overrides the shadow ::slotted(*) gap:24px
+          and adds dropdown anchoring + panel. Only meaningful in the slot.
+       C. FLAT LINKS (scoped, gated) — bare <a> children of the slot, which
+          layer A never matches because every one of its selectors goes
+          through .umd-shell-utility-item.
+       ============================================================ */
+
+    /* ---- A. BASE: reusable shell-item pattern (do NOT scope) ---- */
+    .umd-shell-utility-item .umd-shell-utility-actions {
+      align-items: center;
+      display: flex;
+      gap: 4px;
+    }
+    .umd-shell-utility-item:not(:last-child) .umd-shell-utility-actions {
+      border-right: 1px solid #E6E6E6;
+      margin-right: 16px;
+      padding-right: 16px;
+    }
+    .umd-shell-utility-item a {
+      color: #242424;
+      text-decoration: none;
+    }
+    .umd-shell-utility-item a:hover,
+    .umd-shell-utility-item a:focus {
+      color: #E21833;
+    }
+
+    /* ---- B. NAV-HEADER: scoped to the utility-navigation slot ---- */
+    /* Override the shadow ::slotted(*) gap:24px (the wrapper margins above
+       handle item spacing in the shell pattern).
+
+       GATED ON :has(.umd-shell-utility-item) — this reset is ONLY correct for the
+       shell pattern, where each item supplies its own 16+1+16px margin/border
+       separator. A slot holding plain <a> children has no such margins, so an
+       unconditional `gap: 0` collapsed them into a single run-on string of links.
+       The shadow's own gap:24px is the right default there, so leave it alone.
+       Projects using flat links then need no spacing override at all — only link
+       colour/decoration, which layer C below now supplies. */
+    umd-element-navigation-header div[slot="utility-navigation"]:has(.umd-shell-utility-item) {
+      gap: 0;
+    }
+
+    /* ---- C. FLAT LINKS: bare <a> children of the utility slot ---- */
+    /* WHY THIS EXISTS. Layer A styles `.umd-shell-utility-item a` — every one of
+       its selectors runs through that wrapper class. A slot holding plain <a>
+       children matches NONE of it, and the component's own shadow ::slotted(*)
+       reaches only the slotted div, never its descendants. So a bare <a> renders
+       browser-default blue-and-underlined, on a white header, with no error.
+
+       That is not an edge case: TEMPLATE.html's own utility-navigation example is
+       bare <a>, so it is the pattern most pages are built from. Before this layer
+       existed the gap was noted in the comment above and left open, and every
+       project rediscovered it and hand-wrote the same override in its own CSS
+       (admissions-design/shared/chrome.css is one such copy). Fixing it here means
+       every page inlining critical.css gets it for free.
+
+       GATED with :not(:has(...)) — the exact mirror of layer B's gate — so these
+       rules never touch the shell pattern, where layer A already owns the anchors
+       and the wrapper supplies its own separators. The two patterns stay disjoint.
+
+       No `gap` is set: the shadow's own gap:24px is correct for flat links, and
+       layer B deliberately leaves it alone. */
+    umd-element-navigation-header div[slot="utility-navigation"]:not(:has(.umd-shell-utility-item)) a {
+      color: #242424;
+      font-family: "Interstate", Helvetica, Arial, Verdana, sans-serif;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.25;
+      text-decoration: none;
+      transition: color 0.3s ease-in-out;
+    }
+    umd-element-navigation-header div[slot="utility-navigation"]:not(:has(.umd-shell-utility-item)) a:hover,
+    umd-element-navigation-header div[slot="utility-navigation"]:not(:has(.umd-shell-utility-item)) a:focus {
+      color: #E21833;
+    }
+    umd-element-navigation-header div[slot="utility-navigation"] .umd-shell-utility-item {
+      position: relative;
+      z-index: 99999;
+    }
+    umd-element-navigation-header div[slot="utility-navigation"] .umd-shell-utility-item button {
+      color: #242424;
+      text-decoration: none;
+    }
+    /* Dropdown panel (shown via JS toggling aria-hidden — see LAYOUT-PATTERNS.md) */
+    umd-element-navigation-header div[slot="utility-navigation"] .umd-shell-utility-item .umd-shell-utility-links {
+      display: none;
+    }
+    umd-element-navigation-header div[slot="utility-navigation"] .umd-shell-utility-item .umd-shell-utility-links > * {
+      color: #242424;
+      display: block;
+      padding: 12px;
+      text-align: right;
+      text-decoration: none;
+    }
+    umd-element-navigation-header div[slot="utility-navigation"] .umd-shell-utility-item .umd-shell-utility-links a:hover,
+    umd-element-navigation-header div[slot="utility-navigation"] .umd-shell-utility-item .umd-shell-utility-links a:focus {
+      color: #a90007;
+    }
+    umd-element-navigation-header div[slot="utility-navigation"] .umd-shell-utility-item .umd-shell-utility-links[aria-hidden="false"] {
+      align-items: flex-end;
+      background-color: #fafafa;
+      box-shadow: -1px 9px 32px -10px rgba(0, 0, 0, .19);
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+      right: 0;
+      top: 16px;
+      width: 200px;
+      max-width: 80vw;
+    }
+
+
+    /* ============================================================
+       12. BANNER-PROMO STACKED ACTIONS — light-DOM column flex.
+       Pairs with the shadow-DOM injection in OVERRIDES.md so the 8px
+       gap is visible regardless of where children render.
+       ============================================================ */
+    .banner-promo-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+
+    /* ============================================================
+       13. SECTION DIVIDER — standalone <hr> utility.
+       ============================================================ */
+    .umd-text-divider {
+      border: none;
+      border-top: 1px solid #000000;
+      margin: 0 0 24px 0;
+    }
+    .umd-text-divider.dark {
+      border-top-color: #ffffff;
+    }
+
+
+    /* ============================================================
+       14. TRAILING-LINE LABEL — section eyebrow with horizontal line
+       Source: @universityofmaryland/web-styles-library: element.text.line.trailing
+
+       NOTE: element.min.css (linked in TEMPLATE.html) now ships
+       .umd-text-line-trailing / -light / -dark. This section is kept
+       as an intentional DELTA: we add font-weight: 700 (upstream
+       omits it) and use #000 for the dark background (upstream uses
+       #242424). Do not delete without visual verification.
+       ============================================================ */
+    .umd-text-line-trailing,
+    .umd-text-line-trailing-dark {
+      font-family: "Interstate", Helvetica, Arial, Verdana, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      line-height: 1.42em;
+      text-transform: uppercase;
+      position: relative;
+      overflow: hidden;
+      background-color: #ffffff;
+    }
+    .umd-text-line-trailing::before,
+    .umd-text-line-trailing-dark::before {
+      content: "";
+      position: absolute;
+      top: 9px;
+      right: 0;
+      width: 100vw;
+      height: 1px;
+      background: #000000;
+      z-index: 1;
+    }
+    .umd-text-line-trailing > span,
+    .umd-text-line-trailing-dark > span {
+      position: relative;
+      background-color: inherit;
+      padding-right: 8px;
+      z-index: 2;
+    }
+    .umd-text-line-trailing + *,
+    .umd-text-line-trailing-dark + * {
+      margin-top: 40px;
+    }
+    .umd-text-line-trailing-dark {
+      background-color: #000000;
+      color: #ffffff;
+    }
+    .umd-text-line-trailing-dark::before {
+      background: #ffffff;
+    }
+
+
+    /* ============================================================
+       15. NOTE — GRID CLASSES FROM LAYOUT.MIN.CSS (CDN)
+       All standard grid classes are provided by layout.min.css loaded
+       from CDN in the <head>. Do NOT add them here — that duplicates CSS.
+
+       Available from CDN (layout.min.css):
+         umd-layout-grid-columns-two/three/four  — no-gap at tablet+
+         umd-layout-grid-gap-stacked/two/three/four  — 32px gap at all bp
+         umd-layout-grid-gap-two  — widens to 40px at 1024px
+         umd-layout-grid-child-fill-height  — height:100% on item + child
+         umd-layout-grid-child-size-double  — grid-column: span 2 at 650px+
+           (feature 2+1+1 card grids — see LAYOUT-PATTERNS.md)
+         umd-layout-grid-inline-tablet-rows  — flex CTA row at 650px+
+         umd-layout-grid-masonry  — 2-col staggered (base CSS)
+         umd-layout-grid-offset-three  — 3-col staircase offset
+         umd-layout-grid-border-two/three/four  — bordered cell grids
+
+       Typography classes (umd-sans-*, incl. umd-sans-largest-uppercase
+       used by the sticky text+stats pattern) likewise ship from the CDN
+       typography.min.css — check that bundle before flagging one missing.
+
+       Only add grid-related CSS here when it is genuinely absent from
+       layout.min.css (e.g. shellcraft-only classes like umd-animation-grid
+       and umd-shell-person-grid-helper padding).
+       ============================================================ */
+
+
+    /* ============================================================
+       16. RETIRED — OVERLAY CARD .size-large MIN-HEIGHT
+       Now shipped verbatim by web-components.min.css (linked in
+       TEMPLATE.html): umd-element-card-overlay.size-large
+       {min-height: 320px; 560px @768px}. Section number reserved —
+       do NOT renumber later sections when retiring a rule.
+       ============================================================ */
+
+
+    /* ============================================================
+       17. TUITION & AID 2-COLUMN GRID
+       Asymmetric content split: 1.5fr / 1fr at 1024px+.
+       ============================================================ */
+    .umd-layout-grid-tuition-two {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    @media (min-width: 1024px) {
+      .umd-layout-grid-tuition-two {
+        grid-template-columns: 1.5fr 1fr;
+        gap: 80px;
+      }
+    }
+
+
+    /* ============================================================
+       18. FULL-WIDTH OUTLINE BUTTON — light-DOM utility class
+       Visually mirrors umd-element-call-to-action data-display="outline"
+       but stretches to fill its grid cell. Use when the DS web component's
+       shadow-DOM max-width:380px would fight against your layout.
+       ============================================================ */
+    .umd-action-outline-block {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 24px;
+      font-family: "Interstate", Helvetica, Arial, Verdana, sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.28em;
+      text-align: center;
+      text-decoration: none;
+      background-color: #ffffff;
+      border: 1px solid #242424;
+      color: #000000;
+      transition: background 0.5s ease-in-out, border 0.5s ease-in-out, color 0.5s ease-in-out;
+    }
+    .umd-action-outline-block:hover,
+    .umd-action-outline-block:focus {
+      background-color: #242424;
+      color: #ffffff;
+    }
+    .umd-action-outline-block.dark {
+      background-color: transparent;
+      border: 1px solid #ffffff;
+      color: #ffffff;
+    }
+    .umd-action-outline-block.dark:hover,
+    .umd-action-outline-block.dark:focus {
+      background-color: #ffffff;
+      color: #000000;
+    }
+
+
+    /* ============================================================
+       19. BORDER GRID — person-grid-helper container query + padding
+       Source: umd.edu shellcraft (umdApp-release-116.css)
+       Verified from: https://umd.edu/about/university-presidents
+
+       The base umd-layout-grid-border-two/three/four grid CSS is
+       provided by layout.min.css (CDN). Only the container query
+       setup and the umd-shell-person-grid-helper responsive padding
+       are absent from layout.min.css — those come from shellcraft.
+
+       Usage: add class="umd-shell-person-grid-helper" to every
+       umd-element-person host inside a border grid.
+       ============================================================ */
+
+    /* Establishes named container for padding queries */
+    [class*="umd-layout-grid-border-two"],
+    [class*="umd-layout-grid-border-three"],
+    [class*="umd-layout-grid-border-four"] {
+      container: umd-shell-person-grid-helper / inline-size;
+    }
+
+    /* Responsive cell padding (24px → 32px → 48px) */
+    [class*="umd-layout-grid-border-two"] .umd-shell-person-grid-helper,
+    [class*="umd-layout-grid-border-three"] .umd-shell-person-grid-helper,
+    [class*="umd-layout-grid-border-four"] .umd-shell-person-grid-helper {
+      padding: 24px;
+      transition: padding 0.5s ease-in-out;
+    }
+    @container umd-shell-person-grid-helper (min-width: 650px) {
+      [class*="umd-layout-grid-border-two"] .umd-shell-person-grid-helper,
+      [class*="umd-layout-grid-border-three"] .umd-shell-person-grid-helper,
+      [class*="umd-layout-grid-border-four"] .umd-shell-person-grid-helper {
+        padding: 32px;
+      }
+    }
+    @container umd-shell-person-grid-helper (min-width: 1024px) {
+      [class*="umd-layout-grid-border-two"] .umd-shell-person-grid-helper,
+      [class*="umd-layout-grid-border-three"] .umd-shell-person-grid-helper,
+      [class*="umd-layout-grid-border-four"] .umd-shell-person-grid-helper {
+        padding: 48px;
+      }
+    }
+
+
+    /* ============================================================
+       20. RETIRED — ANIMATION GRID INITIAL STATE
+       As of animation.min.css v1.8.14, upstream guards the
+       .umd-animation-grid > * initial state (opacity: 0 +
+       translateY(50px)) AND the .umd-animation-transition-fade-bottom
+       reveal animation behind @media (prefers-reduced-motion:
+       no-preference), so reduced-motion users never get hidden
+       content — the local duplicate and its reduce-block cancellation
+       are no longer needed. The class still works: keep using
+       .umd-animation-grid on grid wrappers with scripts/
+       grid-animations.js. Section number reserved — do NOT renumber.
+       ============================================================ */
+
+
+    /* ============================================================
+       21. SLIDER OVERFLOW CONTAINMENT
+       umd-element-slider-events (and other carousel/slider components)
+       expand beyond the viewport during transitions, causing horizontal
+       scroll at the document level. overflow: hidden on the section
+       alone is not sufficient.
+
+       clip (not hidden) is intentional: overflow-x: hidden promotes
+       the element to a scroll container, which breaks scroll-driven
+       animations (animation-timeline: scroll()) and shifts
+       IntersectionObserver offsets. overflow-x: clip suppresses
+       the scroll bar without creating a scroll container.
+       ============================================================ */
+    body { overflow-x: clip; }
+
+
+    /* ============================================================
+       22. DARK → LIGHT SECTION TRANSITION GAP
+       When a full-bleed dark section (.umd-layout-background-full-dark)
+       is immediately followed by a default/light section, inject 120px
+       of white breathing room between them.
+
+       Conditional: dark-after-dark gets no extra gap — the adjacent
+       sibling selector only fires when the following section lacks the
+       dark class. Add overflow: hidden to the dark section if its
+       content bleeds into this gap.
+       ============================================================ */
+    .umd-layout-background-full-dark + section:not(.umd-layout-background-full-dark) {
+      margin-top: 120px;
+    }
+
+
+    /* ============================================================
+       23. FILTER BAND COMPANIONS — page-built pieces of the
+       filterable-listing pattern (see LAYOUT-PATTERNS.md "Filter
+       Band"). The band itself uses upstream classes
+       (umd-layout-background-highlight-light, umd-text-line-trailing-
+       light, umd-field-select-wrapper, umd-animation-line-slide-*,
+       sr-only — element/animation/accessibility bundles). Only the
+       search row, results count, and divider list below are absent
+       upstream. Behavior comes from scripts/filter-band.js.
+       ============================================================ */
+    .umd-filter-search-row {
+      display: flex;
+      align-items: stretch;
+    }
+    .umd-filter-search-row input[type="text"] {
+      flex: 1;
+      padding: 12px 16px;
+      font-family: Interstate, Helvetica, Arial, Verdana, sans-serif;
+      font-size: 16px;
+      line-height: 1.375em;
+      border: 1px solid #c0c0c0;
+      border-right: none;
+      color: #242424;
+      background: #fff;
+      min-width: 0;
+    }
+    .umd-filter-search-row input[type="text"]:focus {
+      outline: 2px solid #E21833;
+      outline-offset: 0;
+    }
+    .umd-filter-search-btn {
+      background-color: #E21833;
+      border: none;
+      cursor: pointer;
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.3s;
+    }
+    .umd-filter-search-btn:hover,
+    .umd-filter-search-btn:focus {
+      background-color: #a90007;
+      outline: none;
+    }
+    .umd-filter-search-btn svg {
+      fill: #fff;
+      width: 20px;
+      height: 20px;
+    }
+    .umd-filter-results-count {
+      font-family: Interstate, Helvetica, Arial, Verdana, sans-serif;
+      font-size: 14px;
+      color: #454545;
+      margin: 24px 0 0;
+    }
+
+    /* Divider list — zero-gap stack with rules between visible items */
+    .umd-filter-list {
+      gap: 0 !important;
+      margin-top: 56px;
+    }
+    .umd-filter-list > .umd-filter-item {
+      padding-bottom: 24px;
+      border-bottom: 1px solid #d0d0d0;
+    }
+    /* The list owns its rules. When the items are umd-element-card
+       [data-display="list"], the component ALSO puts border-top:1px #E6E6E6 +
+       padding-top:24px on every sibling after the first; that border lands
+       directly against this one's border-bottom and the pair renders as a single
+       doubled 2px rule in two greys. Zero the component's. Specificity has to
+       clear the component rule's 0,2,2 — hence the tag names. */
+    .umd-filter-list > umd-element-card.umd-filter-item
+      + umd-element-card.umd-filter-item {
+      border-top: 0;
+    }
+    .umd-filter-list > .umd-filter-item + .umd-filter-item {
+      padding-top: 24px;
+    }
+    .umd-filter-list > .umd-filter-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .umd-filter-list > .umd-filter-item[hidden] + .umd-filter-item {
+      padding-top: 0;
+    }
+    .umd-filter-item[hidden] { display: none !important; }
+
+
+    /* ============================================================
+       24. PILL LIST ANCHOR COLOR — upstream gap-fill
+
+       element.min.css styles .umd-text-cluster-pill (deprecated alias
+       .umd-pill-list) with a chip ground, box model, 12px Interstate and a
+       #FFD200 hover on <a> children — but the LIGHT variant never declares
+       `color`, so an anchor chip falls through to the browser's default
+       blue/purple and keeps its UA underline. The DARK variant DOES declare
+       one (color:#FFFFFF on the child, #000000 on hover), so this is an
+       asymmetry in the package, not an implied black.
+
+       Same shape as §11: upstream styles a wrapper that this composition
+       does not use, and a bare <a> is left unstyled. Loads after the CDN
+       bundles, so equal specificity is enough; the tag selector adds one
+       anyway. Scoped to the light class names, so the dark variant's white
+       is untouched.
+
+       RETIRE THIS when composePill()'s light branch gains
+       `color: color.black` — packages/styles/source/element/text/cluster.ts.
+       ============================================================ */
+    :is(.umd-text-cluster-pill, .umd-pill-list) > a {
+      color: #000000;
+      text-decoration: none;
+    }
+  </style>
+
+  <script src="https://unpkg.com/@universityofmaryland/web-components-library@2.1.0/dist/cdn.js"></script>
+</head>
+<body>
+
+  <!-- QA label banner — sticky, identifies what is being tested -->
+  <div style="background:#ffeb3b;color:#000;padding:8px 16px;font:13px/1.4 monospace;border-bottom:2px solid rgba(0,0,0,.2);position:sticky;top:0;z-index:9999;">
+    QA: umd-element-hero (standard) | eyebrow redesign + text-halo contrast comparison. Option C also shown on real photos and the terp.umd.edu GIF (remote by request). Effects apply at ≥ 768px only; below that the text stacks under the image on black.
+  </div>
+
+  <umd-element-navigation-utility data-alert-off="true" role="navigation" aria-label="Utility navigation"></umd-element-navigation-utility>
+
+  <umd-element-navigation-header sticky class="umd-layout-space-horizontal-full">
+    <a slot="logo" href="/">
+      <img src="../images/logos/primary-logo-dark.svg" alt="University of Maryland"
+        onerror="this.onerror=null;this.src='../images/logos/primary-logo-dark.svg';" />
+    </a>
+    <nav slot="main-navigation">
+      <umd-element-nav-item>
+        <a slot="primary-link" href="/research">Research</a>
+        <div slot="dropdown-links">
+          <a href="/research/areas">Research Areas</a>
+          <a href="/research/centers">Centers &amp; Institutes</a>
+          <a href="/research/impact">Research Impact</a>
+        </div>
+      </umd-element-nav-item>
+      <umd-element-nav-item>
+        <a slot="primary-link" href="/academics">Academics</a>
+      </umd-element-nav-item>
+      <umd-element-nav-item>
+        <a slot="primary-link" href="/about">About</a>
+      </umd-element-nav-item>
+    </nav>
+    <div slot="utility-navigation">
+      <a href="/apply">Apply</a>
+      <a href="/give">Give</a>
+    </div>
+  </umd-element-navigation-header>
+
+  <!-- ============================================================
+       HOW TO READ THIS PAGE
+       Each hero is followed by a readout: where the eyebrow sits, the
+       scrim alpha behind it, and contrast for white 12px text over a
+       WORST-CASE WHITE image pixel. 4.5:1 is the WCAG AA bar for the eyebrow (12px bold
+       is not "large text").
+
+       Options
+         A  Current:       gold angled ribbon, gradient 0 → .8 at 85%
+         B  Halo:          new eyebrow + soft dark text halo on the eyebrow
+                           only. Image and gradient untouched.
+         C  Halo + gentle top: B, plus the gradient starting at .15 (not 0),
+                           .3 by 10% down, then .8 at 85% as today
+
+       For B and C the readout renders the eyebrow on a canvas over the
+       worst-case background (white image + scrim) and samples the pixels
+       1px around the letters: "edge contrast" is the value 90% of those
+       pixels meet or beat.
+
+       All option styling is a shadow injection (see the script at the
+       end); nothing here changes the design system.
+  ============================================================ -->
+
+  <div role="presentation" aria-hidden="true" style="background:#e8e8e8;padding:10px 24px;border-left:4px solid #c00;font:700 13px/1.4 monospace;color:#333;">
+    WORST-CASE LIGHT IMAGE — light-grey dot pattern on white (stand-in for terp.umd.edu's pale hero)
+  </div>
+
+  
+  <div role="presentation" aria-hidden="true" style="background:#f5f5f5;padding:8px 24px;font:13px/1.4 monospace;color:#555;border-bottom:1px solid #ddd;">
+    A · Current — gold ribbon, gradient 0 → .8 at 85% — two-line headline
+  </div>
+  <section>
+    <umd-element-hero data-animation="false" data-qa-option="A" data-qa-readout="qa-readout-1">
+      <p slot="eyebrow">Feature</p>
+      <h1 slot="headline">25 Terp Inventions That Changed the World</h1>
+      <p slot="text">From the first commercial ultrasound to the Wi-Fi standard, ideas born on College Park’s campus reshaped how people live.</p>
+      <div slot="actions"><umd-element-call-to-action data-display="primary"><a href="#">Read the story</a></umd-element-call-to-action></div>
+      <img slot="image" src="../images/large/default/arrows-bg-dots.png" alt="" />
+    </umd-element-hero>
+  </section>
+  <div id="qa-readout-1" role="presentation" style="padding:10px 24px 32px;font:13px/1.5 monospace;color:#333;">Measuring…</div>
+
+  <div role="presentation" aria-hidden="true" style="background:#f5f5f5;padding:8px 24px;font:13px/1.4 monospace;color:#555;border-bottom:1px solid #ddd;">
+    B · Halo — new eyebrow with a soft dark halo on its letters; image and gradient unchanged — two-line headline
+  </div>
+  <section>
+    <umd-element-hero data-animation="false" data-qa-option="B" data-qa-readout="qa-readout-2">
+      <p slot="eyebrow">Feature</p>
+      <h1 slot="headline">25 Terp Inventions That Changed the World</h1>
+      <p slot="text">From the first commercial ultrasound to the Wi-Fi standard, ideas born on College Park’s campus reshaped how people live.</p>
+      <div slot="actions"><umd-element-call-to-action data-display="primary"><a href="#">Read the story</a></umd-element-call-to-action></div>
+      <img slot="image" src="../images/large/default/arrows-bg-dots.png" alt="" />
+    </umd-element-hero>
+  </section>
+  <div id="qa-readout-2" role="presentation" style="padding:10px 24px 32px;font:13px/1.5 monospace;color:#333;">Measuring…</div>
+
+  <div role="presentation" aria-hidden="true" style="background:#f5f5f5;padding:8px 24px;font:13px/1.4 monospace;color:#555;border-bottom:1px solid #ddd;">
+    C · Halo + gentle top — B, plus the gradient starting at 15% black instead of 0 — two-line headline
+  </div>
+  <section>
+    <umd-element-hero data-animation="false" data-qa-option="C" data-qa-readout="qa-readout-3">
+      <p slot="eyebrow">Feature</p>
+      <h1 slot="headline">25 Terp Inventions That Changed the World</h1>
+      <p slot="text">From the first commercial ultrasound to the Wi-Fi standard, ideas born on College Park’s campus reshaped how people live.</p>
+      <div slot="actions"><umd-element-call-to-action data-display="primary"><a href="#">Read the story</a></umd-element-call-to-action></div>
+      <img slot="image" src="../images/large/default/arrows-bg-dots.png" alt="" />
+    </umd-element-hero>
+  </section>
+  <div id="qa-readout-3" role="presentation" style="padding:10px 24px 32px;font:13px/1.5 monospace;color:#333;">Measuring…</div>
+
+  <div role="presentation" aria-hidden="true" style="background:#f5f5f5;padding:8px 24px;font:13px/1.4 monospace;color:#555;border-bottom:1px solid #ddd;">
+    A · Current — gold ribbon, gradient 0 → .8 at 85% — three-line headline (eyebrow rides high)
+  </div>
+  <section>
+    <umd-element-hero data-animation="false" data-qa-option="A" data-qa-readout="qa-readout-4">
+      <p slot="eyebrow">Feature</p>
+      <h1 slot="headline">The 25 Terp Inventions and Discoveries That Changed the Modern World</h1>
+      <p slot="text">From the first commercial ultrasound to the Wi-Fi standard, ideas born on College Park’s campus reshaped how people live.</p>
+      <div slot="actions"><umd-element-call-to-action data-display="primary"><a href="#">Read the story</a></umd-element-call-to-action></div>
+      <img slot="image" src="../images/large/default/arrows-bg-dots.png" alt="" />
+    </umd-element-hero>
+  </section>
+  <div id="qa-readout-4" role="presentation" style="padding:10px 24px 32px;font:13px/1.5 monospace;color:#333;">Measuring…</div>
+
+  <div role="presentation" aria-hidden="true" style="background:#f5f5f5;padding:8px 24px;font:13px/1.4 monospace;color:#555;border-bottom:1px solid #ddd;">
+    B · Halo — new eyebrow with a soft dark halo on its letters; image and gradient unchanged — three-line headline (eyebrow rides high)
+  </div>
+  <section>
+    <umd-element-hero data-animation="false" data-qa-option="B" data-qa-readout="qa-readout-5">
+      <p slot="eyebrow">Feature</p>
+      <h1 slot="headline">The 25 Terp Inventions and Discoveries That Changed the Modern World</h1>
+      <p slot="text">From the first commercial ultrasound to the Wi-Fi standard, ideas born on College Park’s campus reshaped how people live.</p>
+      <div slot="actions"><umd-element-call-to-action data-display="primary"><a href="#">Read the story</a></umd-element-call-to-action></div>
+      <img slot="image" src="../images/large/default/arrows-bg-dots.png" alt="" />
+    </umd-element-hero>
+  </section>
+  <div id="qa-readout-5" role="presentation" style="padding:10px 24px 32px;font:13px/1.5 monospace;color:#333;">Measuring…</div>
+
+  <div role="presentation" aria-hidden="true" style="background:#f5f5f5;padding:8px 24px;font:13px/1.4 monospace;color:#555;border-bottom:1px solid #ddd;">
+    C · Halo + gentle top — B, plus the gradient starting at 15% black instead of 0 — three-line headline (eyebrow rides high)
+  </div>
+  <section>
+    <umd-element-hero data-animation="false" data-qa-option="C" data-qa-readout="qa-readout-6">
+      <p slot="eyebrow">Feature</p>
+      <h1 slot="headline">The 25 Terp Inventions and Discoveries That Changed the Modern World</h1>
+      <p slot="text">From the first commercial ultrasound to the Wi-Fi standard, ideas born on College Park’s campus reshaped how people live.</p>
+      <div slot="actions"><umd-element-call-to-action data-display="primary"><a href="#">Read the story</a></umd-element-call-to-action></div>
+      <img slot="image" src="../images/large/default/arrows-bg-dots.png" alt="" />
+    </umd-element-hero>
+  </section>
+  <div id="qa-readout-6" role="presentation" style="padding:10px 24px 32px;font:13px/1.5 monospace;color:#333;">Measuring…</div>
+
+
+  <div role="presentation" aria-hidden="true" style="background:#e8e8e8;padding:10px 24px;border-left:4px solid #c00;font:700 13px/1.4 monospace;color:#333;">
+    OPTION C ON REAL MEDIA — readouts measure the actual pixels behind the eyebrow (brightest 10%), plus the white-image worst case
+  </div>
+
+  <div role="presentation" aria-hidden="true" style="background:#f5f5f5;padding:8px 24px;font:13px/1.4 monospace;color:#555;border-bottom:1px solid #ddd;">
+    terp.umd.edu hero GIF (remote, Terp25_v3) — A · Current, for comparison
+  </div>
+  <section>
+    <umd-element-hero data-animation="false" data-qa-option="A" data-qa-real="true" data-qa-readout="qa-readout-101">
+      <p slot="eyebrow">Feature</p>
+      <h1 slot="headline">25 Terp Inventions That Changed the World</h1>
+      <p slot="text">From the first commercial ultrasound to the Wi-Fi standard, ideas born on College Park’s campus reshaped how people live.</p>
+      <div slot="actions"><umd-element-call-to-action data-display="primary"><a href="#">Read the story</a></umd-element-call-to-action></div>
+      <img slot="image" src="https://umd-today.files.svdcdn.com/production/heroes/terp/Terp25_v3_1920x1080.gif?dm=1788541866" alt="Animated collage of Terp inventions" />
+    </umd-element-hero>
+  </section>
+  <div id="qa-readout-101" role="presentation" style="padding:10px 24px 32px;font:13px/1.5 monospace;color:#333;">Measuring…</div>
+
+  <div role="presentation" aria-hidden="true" style="background:#f5f5f5;padding:8px 24px;font:13px/1.4 monospace;color:#555;border-bottom:1px solid #ddd;">
+    terp.umd.edu hero GIF (remote, Terp25_v3) — C · Halo + gentle top
+  </div>
+  <section>
+    <umd-element-hero data-animation="false" data-qa-option="C" data-qa-real="true" data-qa-readout="qa-readout-102">
+      <p slot="eyebrow">Feature</p>
+      <h1 slot="headline">25 Terp Inventions That Changed the World</h1>
+      <p slot="text">From the first commercial ultrasound to the Wi-Fi standard, ideas born on College Park’s campus reshaped how people live.</p>
+      <div slot="actions"><umd-element-call-to-action data-display="primary"><a href="#">Read the story</a></umd-element-call-to-action></div>
+      <img slot="image" src="https://umd-today.files.svdcdn.com/production/heroes/terp/Terp25_v3_1920x1080.gif?dm=1788541866" alt="Animated collage of Terp inventions" />
+    </umd-element-hero>
+  </section>
+  <div id="qa-readout-102" role="presentation" style="padding:10px 24px 32px;font:13px/1.5 monospace;color:#333;">Measuring…</div>
+
+  <div role="presentation" aria-hidden="true" style="background:#f5f5f5;padding:8px 24px;font:13px/1.4 monospace;color:#555;border-bottom:1px solid #ddd;">
+    Thurgood Marshall Hall, spring — C · Halo + gentle top
+  </div>
+  <section>
+    <umd-element-hero data-animation="false" data-qa-option="C" data-qa-real="true" data-qa-readout="qa-readout-103">
+      <p slot="eyebrow">Feature</p>
+      <h1 slot="headline">25 Terp Inventions That Changed the World</h1>
+      <p slot="text">From the first commercial ultrasound to the Wi-Fi standard, ideas born on College Park’s campus reshaped how people live.</p>
+      <div slot="actions"><umd-element-call-to-action data-display="primary"><a href="#">Read the story</a></umd-element-call-to-action></div>
+      <img slot="image" src="../images/large/campus/thurgood-marshall-hall-spring.webp" alt="Thurgood Marshall Hall in spring" />
+    </umd-element-hero>
+  </section>
+  <div id="qa-readout-103" role="presentation" style="padding:10px 24px 32px;font:13px/1.5 monospace;color:#333;">Measuring…</div>
+
+  <div role="presentation" aria-hidden="true" style="background:#f5f5f5;padding:8px 24px;font:13px/1.4 monospace;color:#555;border-bottom:1px solid #ddd;">
+    Campus blossoms — C · Halo + gentle top
+  </div>
+  <section>
+    <umd-element-hero data-animation="false" data-qa-option="C" data-qa-real="true" data-qa-readout="qa-readout-104">
+      <p slot="eyebrow">Feature</p>
+      <h1 slot="headline">25 Terp Inventions That Changed the World</h1>
+      <p slot="text">From the first commercial ultrasound to the Wi-Fi standard, ideas born on College Park’s campus reshaped how people live.</p>
+      <div slot="actions"><umd-element-call-to-action data-display="primary"><a href="#">Read the story</a></umd-element-call-to-action></div>
+      <img slot="image" src="../images/large/campus/Campus_Blossoms_ThurgoodMarshallHall_03262026_JC_3738.jpg" alt="Cherry blossoms in front of Thurgood Marshall Hall" />
+    </umd-element-hero>
+  </section>
+  <div id="qa-readout-104" role="presentation" style="padding:10px 24px 32px;font:13px/1.5 monospace;color:#333;">Measuring…</div>
+
+  <div role="presentation" aria-hidden="true" style="background:#f5f5f5;padding:8px 24px;font:13px/1.4 monospace;color:#555;border-bottom:1px solid #ddd;">
+    Hornbake Plaza — C · Halo + gentle top
+  </div>
+  <section>
+    <umd-element-hero data-animation="false" data-qa-option="C" data-qa-real="true" data-qa-readout="qa-readout-105">
+      <p slot="eyebrow">Feature</p>
+      <h1 slot="headline">25 Terp Inventions That Changed the World</h1>
+      <p slot="text">From the first commercial ultrasound to the Wi-Fi standard, ideas born on College Park’s campus reshaped how people live.</p>
+      <div slot="actions"><umd-element-call-to-action data-display="primary"><a href="#">Read the story</a></umd-element-call-to-action></div>
+      <img slot="image" src="../images/large/campus/hornbake-plaza.jpg" alt="Hornbake Plaza on the University of Maryland campus" />
+    </umd-element-hero>
+  </section>
+  <div id="qa-readout-105" role="presentation" style="padding:10px 24px 32px;font:13px/1.5 monospace;color:#333;">Measuring…</div>
+
+  <div role="presentation" aria-hidden="true" style="background:#f5f5f5;padding:8px 24px;font:13px/1.4 monospace;color:#555;border-bottom:1px solid #ddd;">
+    McKeldin Mall — C · Halo + gentle top
+  </div>
+  <section>
+    <umd-element-hero data-animation="false" data-qa-option="C" data-qa-real="true" data-qa-readout="qa-readout-106">
+      <p slot="eyebrow">Feature</p>
+      <h1 slot="headline">25 Terp Inventions That Changed the World</h1>
+      <p slot="text">From the first commercial ultrasound to the Wi-Fi standard, ideas born on College Park’s campus reshaped how people live.</p>
+      <div slot="actions"><umd-element-call-to-action data-display="primary"><a href="#">Read the story</a></umd-element-call-to-action></div>
+      <img slot="image" src="../images/large/default/mckeldin-mall.jpg" alt="McKeldin Mall on the University of Maryland campus" />
+    </umd-element-hero>
+  </section>
+  <div id="qa-readout-106" role="presentation" style="padding:10px 24px 32px;font:13px/1.5 monospace;color:#333;">Measuring…</div>
+
+  <div role="presentation" aria-hidden="true" style="background:#f5f5f5;padding:8px 24px;font:13px/1.4 monospace;color:#555;border-bottom:1px solid #ddd;">
+    Smiling graduates — C · Halo + gentle top
+  </div>
+  <section>
+    <umd-element-hero data-animation="false" data-qa-option="C" data-qa-real="true" data-qa-readout="qa-readout-107">
+      <p slot="eyebrow">Feature</p>
+      <h1 slot="headline">25 Terp Inventions That Changed the World</h1>
+      <p slot="text">From the first commercial ultrasound to the Wi-Fi standard, ideas born on College Park’s campus reshaped how people live.</p>
+      <div slot="actions"><umd-element-call-to-action data-display="primary"><a href="#">Read the story</a></umd-element-call-to-action></div>
+      <img slot="image" src="../images/large/people/umd-smiling-graduates.jpg" alt="Smiling University of Maryland graduates" />
+    </umd-element-hero>
+  </section>
+  <div id="qa-readout-107" role="presentation" style="padding:10px 24px 32px;font:13px/1.5 monospace;color:#333;">Measuring…</div>
+
+  <div role="presentation" aria-hidden="true" style="background:#f5f5f5;padding:8px 24px;font:13px/1.4 monospace;color:#555;border-bottom:1px solid #ddd;">
+    Football stands — C · Halo + gentle top
+  </div>
+  <section>
+    <umd-element-hero data-animation="false" data-qa-option="C" data-qa-real="true" data-qa-readout="qa-readout-108">
+      <p slot="eyebrow">Feature</p>
+      <h1 slot="headline">25 Terp Inventions That Changed the World</h1>
+      <p slot="text">From the first commercial ultrasound to the Wi-Fi standard, ideas born on College Park’s campus reshaped how people live.</p>
+      <div slot="actions"><umd-element-call-to-action data-display="primary"><a href="#">Read the story</a></umd-element-call-to-action></div>
+      <img slot="image" src="../images/large/campus/football-game-stands.jpg" alt="Fans filling the stands at a Maryland football game" />
+    </umd-element-hero>
+  </section>
+  <div id="qa-readout-108" role="presentation" style="padding:10px 24px 32px;font:13px/1.5 monospace;color:#333;">Measuring…</div>
+
+  <div role="presentation" aria-hidden="true" style="background:#e8e8e8;padding:10px 24px;border-left:4px solid #c00;font:700 13px/1.4 monospace;color:#333;">
+    CENTERED HERO — data-layout-text="center"
+  </div>
+
+  <div role="presentation" aria-hidden="true" style="background:#f5f5f5;padding:8px 24px;font:13px/1.4 monospace;color:#555;border-bottom:1px solid #ddd;">
+    CENTERED · terp.umd.edu hero GIF — A · Current, for comparison
+  </div>
+  <section>
+    <umd-element-hero data-layout-text="center" data-animation="false" data-qa-option="A" data-qa-real="true" data-qa-readout="qa-readout-201">
+      <p slot="eyebrow">Feature</p>
+      <h1 slot="headline">25 Terp Inventions That Changed the World</h1>
+      <p slot="text">From the first commercial ultrasound to the Wi-Fi standard, ideas born on College Park’s campus reshaped how people live.</p>
+      <div slot="actions"><umd-element-call-to-action data-display="primary"><a href="#">Read the story</a></umd-element-call-to-action></div>
+      <img slot="image" src="https://umd-today.files.svdcdn.com/production/heroes/terp/Terp25_v3_1920x1080.gif?dm=1788541866" alt="Animated collage of Terp inventions" />
+    </umd-element-hero>
+  </section>
+  <div id="qa-readout-201" role="presentation" style="padding:10px 24px 32px;font:13px/1.5 monospace;color:#333;">Measuring…</div>
+
+  <div role="presentation" aria-hidden="true" style="background:#f5f5f5;padding:8px 24px;font:13px/1.4 monospace;color:#555;border-bottom:1px solid #ddd;">
+    CENTERED · terp.umd.edu hero GIF — C · Halo + gentle top
+  </div>
+  <section>
+    <umd-element-hero data-layout-text="center" data-animation="false" data-qa-option="C" data-qa-real="true" data-qa-readout="qa-readout-202">
+      <p slot="eyebrow">Feature</p>
+      <h1 slot="headline">25 Terp Inventions That Changed the World</h1>
+      <p slot="text">From the first commercial ultrasound to the Wi-Fi standard, ideas born on College Park’s campus reshaped how people live.</p>
+      <div slot="actions"><umd-element-call-to-action data-display="primary"><a href="#">Read the story</a></umd-element-call-to-action></div>
+      <img slot="image" src="https://umd-today.files.svdcdn.com/production/heroes/terp/Terp25_v3_1920x1080.gif?dm=1788541866" alt="Animated collage of Terp inventions" />
+    </umd-element-hero>
+  </section>
+  <div id="qa-readout-202" role="presentation" style="padding:10px 24px 32px;font:13px/1.5 monospace;color:#333;">Measuring…</div>
+
+  <div role="presentation" aria-hidden="true" style="background:#f5f5f5;padding:8px 24px;font:13px/1.4 monospace;color:#555;border-bottom:1px solid #ddd;">
+    CENTERED · Light dot pattern, two-line headline — C · Halo + gentle top
+  </div>
+  <section>
+    <umd-element-hero data-layout-text="center" data-animation="false" data-qa-option="C" data-qa-real="true" data-qa-readout="qa-readout-203">
+      <p slot="eyebrow">Feature</p>
+      <h1 slot="headline">25 Terp Inventions That Changed the World</h1>
+      <p slot="text">From the first commercial ultrasound to the Wi-Fi standard, ideas born on College Park’s campus reshaped how people live.</p>
+      <div slot="actions"><umd-element-call-to-action data-display="primary"><a href="#">Read the story</a></umd-element-call-to-action></div>
+      <img slot="image" src="../images/large/default/arrows-bg-dots.png" alt="" />
+    </umd-element-hero>
+  </section>
+  <div id="qa-readout-203" role="presentation" style="padding:10px 24px 32px;font:13px/1.5 monospace;color:#333;">Measuring…</div>
+
+  <div role="presentation" aria-hidden="true" style="background:#f5f5f5;padding:8px 24px;font:13px/1.4 monospace;color:#555;border-bottom:1px solid #ddd;">
+    CENTERED · Light dot pattern, three-line headline — C · Halo + gentle top
+  </div>
+  <section>
+    <umd-element-hero data-layout-text="center" data-animation="false" data-qa-option="C" data-qa-real="true" data-qa-readout="qa-readout-204">
+      <p slot="eyebrow">Feature</p>
+      <h1 slot="headline">The 25 Terp Inventions and Discoveries That Changed the Modern World</h1>
+      <p slot="text">From the first commercial ultrasound to the Wi-Fi standard, ideas born on College Park’s campus reshaped how people live.</p>
+      <div slot="actions"><umd-element-call-to-action data-display="primary"><a href="#">Read the story</a></umd-element-call-to-action></div>
+      <img slot="image" src="../images/large/default/arrows-bg-dots.png" alt="" />
+    </umd-element-hero>
+  </section>
+  <div id="qa-readout-204" role="presentation" style="padding:10px 24px 32px;font:13px/1.5 monospace;color:#333;">Measuring…</div>
+
+  <div role="presentation" aria-hidden="true" style="background:#f5f5f5;padding:8px 24px;font:13px/1.4 monospace;color:#555;border-bottom:1px solid #ddd;">
+    CENTERED · Thurgood Marshall Hall, spring — C · Halo + gentle top
+  </div>
+  <section>
+    <umd-element-hero data-layout-text="center" data-animation="false" data-qa-option="C" data-qa-real="true" data-qa-readout="qa-readout-205">
+      <p slot="eyebrow">Feature</p>
+      <h1 slot="headline">25 Terp Inventions That Changed the World</h1>
+      <p slot="text">From the first commercial ultrasound to the Wi-Fi standard, ideas born on College Park’s campus reshaped how people live.</p>
+      <div slot="actions"><umd-element-call-to-action data-display="primary"><a href="#">Read the story</a></umd-element-call-to-action></div>
+      <img slot="image" src="../images/large/campus/thurgood-marshall-hall-spring.webp" alt="Thurgood Marshall Hall in spring" />
+    </umd-element-hero>
+  </section>
+  <div id="qa-readout-205" role="presentation" style="padding:10px 24px 32px;font:13px/1.5 monospace;color:#333;">Measuring…</div>
+
+  <div role="presentation" aria-hidden="true" style="background:#f5f5f5;padding:8px 24px;font:13px/1.4 monospace;color:#555;border-bottom:1px solid #ddd;">
+    CENTERED · McKeldin Mall — C · Halo + gentle top
+  </div>
+  <section>
+    <umd-element-hero data-layout-text="center" data-animation="false" data-qa-option="C" data-qa-real="true" data-qa-readout="qa-readout-206">
+      <p slot="eyebrow">Feature</p>
+      <h1 slot="headline">25 Terp Inventions That Changed the World</h1>
+      <p slot="text">From the first commercial ultrasound to the Wi-Fi standard, ideas born on College Park’s campus reshaped how people live.</p>
+      <div slot="actions"><umd-element-call-to-action data-display="primary"><a href="#">Read the story</a></umd-element-call-to-action></div>
+      <img slot="image" src="../images/large/default/mckeldin-mall.jpg" alt="McKeldin Mall on the University of Maryland campus" />
+    </umd-element-hero>
+  </section>
+  <div id="qa-readout-206" role="presentation" style="padding:10px 24px 32px;font:13px/1.5 monospace;color:#333;">Measuring…</div>
+
+  <footer class="overflow-hidden">
+    <umd-element-footer data-display="visual" data-theme="dark">
+      <a slot="logo" href="/">
+        <img src="../images/logos/footer-logo.svg" alt="University of Maryland"
+          onerror="this.onerror=null;this.src='../images/logos/footer-logo.svg';" />
+      </a>
+    </umd-element-footer>
+  </footer>
+
+  <script>
+    /* QA-only shadow injection: each hero's data-qa-option picks a style.
+       The eyebrow rule and the halos are the proposals under test. */
+    (function () {
+      var EYEBROW = [
+        '.umd-text-decoration-eyebrow {',
+        '  background: none !important;',
+        '  clip-path: none !important;',
+        '  padding: 12px 0 0 !important;',
+        '  color: #fff !important;',
+        '  border-top: 2px solid #e21833 !important;',
+        '}'
+      ].join('\n');
+
+      var HALO = '0 0 2px #000, 0 0 2px #000, 0 0 8px rgba(0,0,0,.6)';
+
+      var CSS = {
+        A: '',
+        B: EYEBROW + '\n.umd-text-decoration-eyebrow { text-shadow: ' + HALO + ' !important; }',
+        C: EYEBROW + [
+          '',
+          '.umd-text-decoration-eyebrow { text-shadow: ' + HALO + ' !important; }',
+          '@container (min-width: 768px) {',
+          '  .umd-hero-default__asset::before {',
+          '    background: linear-gradient(180deg, rgba(0,0,0,.15) 0%, rgba(0,0,0,.3) 10%, rgba(0,0,0,.8) 85%) !important;',
+          '  }',
+          '}'
+        ].join('\n')
+      };
+
+      /* Black alpha of the scrim at fraction y of the hero height. */
+      function alphaAt(opt, y) {
+        y = Math.max(0, y);
+        if (opt !== 'C') return Math.min(.8, .8 * y / .85);
+        if (y <= .1) return .15 + .15 * y / .1;          /* .15 → .3 over the top 10% */
+        return Math.min(.8, .3 + .5 * (y - .1) / .75);   /* .3 → .8 from 10% to 85% */
+      }
+      function lin(c) { c /= 255; return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }
+      function lum(r, g, b) { return .2126 * lin(r) + .7152 * lin(g) + .0722 * lin(b); }
+      function contrastWhiteOn(L) { return 1.05 / (L + .05); }
+
+      /* Render the eyebrow with its computed text-shadow on a canvas over a
+         flat grey, then sample the pixels within 1 CSS px of the letters. */
+      function edgeContrast(rib, grey) {
+        var cs = getComputedStyle(rib), S = 4;
+        var text = rib.textContent.trim().toUpperCase();
+        var size = parseFloat(cs.fontSize);
+        var font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+        var shadows = [], re = /(rgba?\([^)]*\))\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+([\d.]+)px/g, m;
+        while ((m = re.exec(cs.textShadow))) shadows.push({ c: m[1], x: +m[2], y: +m[3], b: +m[4] });
+
+        function make() {
+          var c = document.createElement('canvas');
+          c.width = (text.length * size + 60) * S; c.height = size * 4 * S;
+          var x = c.getContext('2d', { willReadFrequently: true });
+          x.scale(S, S); x.font = font; x.textBaseline = 'middle';
+          if ('letterSpacing' in x) x.letterSpacing = cs.letterSpacing;
+          return [c, x];
+        }
+        var mk = make(), mc = mk[0], mx = mk[1];
+        mx.fillStyle = '#000'; mx.fillRect(0, 0, mc.width, mc.height);
+        mx.fillStyle = '#fff'; mx.fillText(text, 30, size * 2);
+        var sk = make(), sc = sk[0], sx = sk[1];
+        sx.fillStyle = 'rgb(' + grey + ',' + grey + ',' + grey + ')'; sx.fillRect(0, 0, sc.width, sc.height);
+        sx.fillStyle = '#fff';
+        shadows.slice().reverse().forEach(function (sh) {
+          sx.save(); sx.shadowColor = sh.c; sx.shadowBlur = sh.b * S;
+          sx.shadowOffsetX = sh.x * S; sx.shadowOffsetY = sh.y * S;
+          sx.fillText(text, 30, size * 2); sx.restore();
+        });
+        sx.fillText(text, 30, size * 2);
+
+        var W = mc.width, H = mc.height;
+        var mask = mx.getImageData(0, 0, W, H).data, px = sx.getImageData(0, 0, W, H).data;
+        var vals = [];
+        for (var yy = S; yy < H - S; yy++) for (var xx = S; xx < W - S; xx++) {
+          var i = (yy * W + xx) * 4;
+          if (mask[i] > 8) continue;            /* inside or on a glyph */
+          var near = false;
+          for (var dy = -S; dy <= S && !near; dy++) for (var dx = -S; dx <= S; dx++) {
+            if (dx * dx + dy * dy > S * S) continue;
+            if (mask[((yy + dy) * W + xx + dx) * 4] > 128) { near = true; break; }
+          }
+          if (near) vals.push(contrastWhiteOn(lum(px[i], px[i + 1], px[i + 2])));
+        }
+        vals.sort(function (p, q) { return p - q; });
+        return vals.length ? vals[Math.floor(vals.length * .1)] : NaN;
+      }
+
+      function readout(hero) {
+        var sr = hero.shadowRoot, opt = hero.dataset.qaOption;
+        var box = sr && sr.querySelector('.umd-hero-default');
+        var rib = sr && sr.querySelector('.umd-text-decoration-eyebrow');
+        var out = document.getElementById(hero.dataset.qaReadout);
+        if (!box || !rib || !out) return;
+        if (innerWidth < 768) { out.textContent = 'Readout applies at ≥ 768px (text is on black below that).'; return; }
+        var br = box.getBoundingClientRect(), rr = rib.getBoundingClientRect();
+        var y = (rr.top + (opt === 'A' ? 0 : 14) - br.top) / br.height;
+        if (y < 0) {
+          out.innerHTML = '<b style="color:#c00">Eyebrow is clipped above the top of the hero</b> — the text block is taller than the hero at this viewport (separate layout bug).';
+          return;
+        }
+        var a = alphaAt(opt, y), grey = Math.round(255 * (1 - a));
+        var flat = contrastWhiteOn(lum(grey, grey, grey));
+        var head = 'Eyebrow at <b>' + Math.round(y * 100) + '%</b> of hero height · scrim behind it <b>' + Math.round(a * 100) + '%</b> black';
+        if (opt === 'A') {
+          out.innerHTML = head + ' <span style="color:#777">(current ribbon is black on gold, so the scrim does not matter for it)</span>';
+          if (hero.dataset.qaReal) realReadout(hero, rib, a, out);
+          return;
+        }
+        var edge = edgeContrast(rib, grey), pass = edge >= 4.5;
+        out.innerHTML = head + ' · without halo <b>' + flat.toFixed(2) + ':1</b> · with halo, edge contrast <b style="color:' +
+          (pass ? '#0a7a2f' : '#c00') + '">' + edge.toFixed(2) + ':1 ' + (pass ? 'PASS' : 'FAIL') + '</b> <span style="color:#777">(white image, worst case)</span>';
+        if (hero.dataset.qaReal) realReadout(hero, rib, a, out);
+      }
+
+      /* Sample the actual image pixels under the eyebrow text. The hero
+         renders its image object-fit: cover, centred. A separate CORS
+         load is used so the canvas is readable; an animated GIF samples
+         its first frame only. */
+      var imgCache = {};
+      function loadForSampling(src) {
+        if (!imgCache[src]) imgCache[src] = new Promise(function (res, rej) {
+          var im = new Image(); im.crossOrigin = 'anonymous';
+          im.onload = function () {
+            var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+            var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+            res({ w: c.width, h: c.height, ctx: x });
+          };
+          im.onerror = rej; im.src = src;
+        });
+        return imgCache[src];
+      }
+      function realReadout(hero, rib, a, out) {
+        var shown = hero.shadowRoot.querySelector('.umd-hero-default__asset img') || hero.shadowRoot.querySelector('img');
+        var src = hero.querySelector('img[slot="image"]').src;
+        if (!shown) return;
+        loadForSampling(src).then(function (im) {
+          var ir = shown.getBoundingClientRect(), rr = rib.getBoundingClientRect();
+          var sc = Math.max(ir.width / im.w, ir.height / im.h);
+          var ox = ir.left + (ir.width - im.w * sc) / 2, oy = ir.top + (ir.height - im.h * sc) / 2;
+          var x0 = Math.max(0, Math.floor((rr.left - ox) / sc)), y0 = Math.max(0, Math.floor((rr.top + 14 - oy) / sc));
+          var x1 = Math.min(im.w, Math.ceil((rr.right - ox) / sc)), y1 = Math.min(im.h, Math.ceil((rr.bottom - oy) / sc));
+          if (x1 <= x0 || y1 <= y0) return;
+          var d = im.ctx.getImageData(x0, y0, x1 - x0, y1 - y0).data, Ls = [];
+          for (var i = 0; i < d.length; i += 4) {
+            var al = d[i + 3] / 255; /* transparent PNG areas show the hero's white background */
+            Ls.push(lum(d[i] * al + 255 * (1 - al), d[i + 1] * al + 255 * (1 - al), d[i + 2] * al + 255 * (1 - al)));
+          }
+          Ls.sort(function (p, q) { return p - q; });
+          var Lb = Ls[Math.floor(Ls.length * .9)];
+          /* grey with the same luminance, then darkened by the scrim */
+          var g = 255 * (Lb <= .0031308 ? Lb * 12.92 : 1.055 * Math.pow(Lb, 1 / 2.4) - .055);
+          var grey = Math.round(g * (1 - a));
+          var flat = contrastWhiteOn(lum(grey, grey, grey));
+          var edge = edgeContrast(rib, grey), pass = edge >= 4.5;
+          var line = document.createElement('div');
+          line.innerHTML = 'Actual image behind eyebrow: brightest 10% ≈ <b>' + Math.round(g) + '/255</b> grey · ' +
+            (hero.dataset.qaOption === 'A' ? 'white text would get <b>' + flat.toFixed(2) + ':1</b> with today’s gradient and no halo' :
+            'without halo <b>' + flat.toFixed(2) + ':1</b> · with halo <b style="color:' + (pass ? '#0a7a2f' : '#c00') + '">' +
+            edge.toFixed(2) + ':1 ' + (pass ? 'PASS' : 'FAIL') + '</b>');
+          out.appendChild(line);
+        }).catch(function () {
+          var line = document.createElement('div');
+          line.textContent = 'Could not read the image pixels (CORS); worst-case line above still applies.';
+          out.appendChild(line);
+        });
+      }
+
+      customElements.whenDefined('umd-element-hero').then(function () {
+        var heroes = document.querySelectorAll('umd-element-hero[data-qa-option]');
+        document.fonts.ready.then(function () {
+          heroes.forEach(function (hero) {
+            (function inject(tries) {
+              var sr = hero.shadowRoot;
+              if (!sr || !sr.querySelector('.umd-hero-default')) {
+                if (tries < 50) setTimeout(function () { inject(tries + 1); }, 100);
+                return;
+              }
+              var css = CSS[hero.dataset.qaOption];
+              if (css) { var s = document.createElement('style'); s.textContent = css; sr.appendChild(s); }
+              setTimeout(function () { readout(hero); }, 300);
+            })(0);
+          });
+        });
+        var t;
+        addEventListener('resize', function () {
+          clearTimeout(t);
+          t = setTimeout(function () { heroes.forEach(readout); }, 200);
+        });
+      });
+    })();
+  </script>
+
+  <script src="../scripts/grid-animations.js"></script>
+</body>
+</html>

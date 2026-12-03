@@ -1,0 +1,147 @@
+From e1b3fb1520221d57f1309394daae9a5c15576864 Mon Sep 17 00:00:00 2001
+From: Zaida Jocson <zjocson@umd.edu>
+Date: Thu, 3 Dec 2026 10:53:10 -0500
+Subject: [PATCH] Eyebrow: replace gold ribbon with red-rule eyebrow; halo on
+ standard hero
+
+Styles - text.decoration.ribbon (umd-text-decoration-eyebrow)
+- Drop the gold background and angled clip-path.
+- Add a 2px Maryland-red top rule with 12px padding above the text.
+- Text color inherits, so the eyebrow matches the surrounding text.
+
+Elements - text lockups (large, medium)
+- Set the eyebrow color from the lockup theme (white on dark, black on
+  light) so it reads as part of the text block.
+
+Elements - hero standard
+- Gradient starts at 15% black (30% by 10% down, 80% at 85% as before)
+  so the eyebrow holds contrast when a long headline lifts it near the
+  top of the hero.
+- At tablet and up, where text overlays the media, add a soft dark halo
+  to the eyebrow only: 0 0 2px #000, 0 0 2px #000, 0 0 8px rgba(0,0,0,.6).
+  Measured edge contrast for 12px white text over a pure-white image:
+  7.2:1 at a typical eyebrow position, 4.7:1 with a three-line headline.
+- Below tablet, where the image stacks above the text and the eyebrow
+  overlaps its bottom edge, drop the halo and set the eyebrow on a
+  theme-colored tab (black for dark, white otherwise) with 8px
+  left/right padding.
+
+The halo is scoped to the standard hero; other heroes, pathways, cards
+and feeds get the new eyebrow without it.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../source/atomic/text-lockup/large.ts        |  3 +++
+ .../source/atomic/text-lockup/medium.ts       |  3 +++
+ .../source/composite/hero/standard.ts         | 25 ++++++++++++++++++-
+ .../styles/source/element/text/decoration.ts  |  9 ++++---
+ 4 files changed, 35 insertions(+), 5 deletions(-)
+
+diff --git a/packages/elements/source/atomic/text-lockup/large.ts b/packages/elements/source/atomic/text-lockup/large.ts
+index 032868830..aa3c2775a 100644
+--- a/packages/elements/source/atomic/text-lockup/large.ts
++++ b/packages/elements/source/atomic/text-lockup/large.ts
+@@ -67,6 +67,9 @@ export const createTextLockupLarge = ({
+     const ribbonElement = new ElementBuilder(ribbon)
+       .styled(elementStyles.text.decoration.ribbon)
+       .withStyles({
++        element: {
++          color: isThemeDark ? token.color.white : token.color.black,
++        },
+         siblingAfter: {
+           marginTop: token.spacing.sm,
+         },
+diff --git a/packages/elements/source/atomic/text-lockup/medium.ts b/packages/elements/source/atomic/text-lockup/medium.ts
+index f5819cbfa..c4437ec6e 100644
+--- a/packages/elements/source/atomic/text-lockup/medium.ts
++++ b/packages/elements/source/atomic/text-lockup/medium.ts
+@@ -50,6 +50,9 @@ export const createTextLockupMedium = ({
+     const ribbonElement = new ElementBuilder(ribbon)
+       .styled(elementStyles.text.decoration.ribbon)
+       .withStyles({
++        element: {
++          color: finalIsThemeDark ? token.color.white : token.color.black,
++        },
+         siblingAfter: {
+           marginTop: token.spacing.sm,
+         },
+diff --git a/packages/elements/source/composite/hero/standard.ts b/packages/elements/source/composite/hero/standard.ts
+index afbfdde55..ae3eeff58 100644
+--- a/packages/elements/source/composite/hero/standard.ts
++++ b/packages/elements/source/composite/hero/standard.ts
+@@ -117,8 +117,11 @@ const buildAssetStyles = (includesAnimation?: boolean) => {
+           left: 0,
+           width: '100%',
+           height: '100%',
++          // Starts at 15% rather than 0 so the eyebrow (with its halo) holds
++          // 4.5:1 over a white image even when a long headline pushes it
++          // near the top of the hero.
+           background:
+-            'linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, .8) 85%)',
++            'linear-gradient(180deg, rgba(0, 0, 0, .15) 0%, rgba(0, 0, 0, .3) 10%, rgba(0, 0, 0, .8) 85%)',
+           zIndex: '99',
+         },
+       },
+@@ -197,6 +200,7 @@ const createText = (props: HeroStandardProps) => {
+   const {
+     isTextCenter = false,
+     isHeightSmall = false,
++    isThemeDark,
+     includesAnimation,
+   } = props;
+ 
+@@ -260,6 +264,25 @@ const createText = (props: HeroStandardProps) => {
+         position: 'relative',
+         zIndex: 99,
+ 
++        [`& .${elementStyles.text.decoration.ribbon.className[0]}`]: {
++          // Stacked (image above text): the eyebrow overlaps the image's
++          // bottom edge, so it sits on a theme-colored tab.
++          [`@container (${token.media.queries.large.max})`]: {
++            backgroundColor: isThemeDark
++              ? token.color.black
++              : token.color.white,
++            paddingLeft: token.spacing.min,
++            paddingRight: token.spacing.min,
++          },
++
++          // Overlaid on the image: a soft halo keeps the 12px eyebrow at
++          // 4.5:1 against light media. Standard hero only.
++          [`@container (${token.media.queries.tablet.min})`]: {
++            textShadow:
++              '0 0 2px #000, 0 0 2px #000, 0 0 8px rgba(0, 0, 0, .6)',
++          },
++        },
++
+         [`@container (${token.media.queries.tablet.max})`]: {
+           paddingTop: `${token.spacing.sm}`,
+ 
+diff --git a/packages/styles/source/element/text/decoration.ts b/packages/styles/source/element/text/decoration.ts
+index 47552eb0e..c53c44143 100644
+--- a/packages/styles/source/element/text/decoration.ts
++++ b/packages/styles/source/element/text/decoration.ts
+@@ -152,7 +152,8 @@ export const watermarkDark: JssObject = composeWatermark({ theme: 'dark' });
+ 
+ /**
+  * Ribbon/eyebrow decoration.
+- * @returns {JssObject} Styles for gold ribbon with angled edges.
++ * @returns {JssObject} Styles for an eyebrow with a 2px Maryland-red rule above it.
++ * The text inherits the surrounding text color; components set it per theme.
+  * @example
+  * ```typescript
+  * import * as Styles from '@universityofmaryland/web-styles-library';
+@@ -176,8 +177,8 @@ export const ribbon: JssObject = create.jss.objectWithClassName({
+   ],
+ 
+   ...elements.eyebrow,
+-  backgroundColor: color.gold,
+-  padding: `${spacing.min} ${spacing.md}`,
++  color: 'inherit',
+   display: `inline-block`,
+-  clipPath: `polygon(8% 0, 100% 0, 92% 100%, 0 100%)`,
++  paddingTop: spacing.xs,
++  borderTop: `2px solid ${color.red}`,
+ });
+-- 
+2.39.2 (Apple Git-143)
+

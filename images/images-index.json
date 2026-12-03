@@ -11,7 +11,9 @@
       "people": "Students, faculty, portraits, groups",
       "events": "Lectures, ceremonies, performances, athletics",
       "research": "Labs, equipment, fieldwork, data",
-      "default": "Generic UMD image — use when no tag matches"
+      "default": "Generic UMD image — use when no tag matches",
+      "placeholder": "Neutral stand-in for a card with no image. Never picked at random",
+      "pattern": "Decorative background pattern, not a content image. Never picked at random"
     }
   },
   "large": {
@@ -65,6 +67,12 @@
       "tags": ["campus"],
       "default": false
     },
+    "large/default/arrows-bg-dots.png": {
+      "alt": "",
+      "tags": ["pattern"],
+      "default": false,
+      "notes": "Light-grey forward-chevron dot pattern on white (1440x559). Decorative section background, not a content image, so alt=\"\". Not a random default: use only where a light patterned backdrop is wanted."
+    },
     "large/events/0381_UMD Comencement 2024.jpg": {
       "alt": "University of Maryland Commencement ceremony 2024",
       "tags": ["events", "people", "students"],
@@ -102,6 +110,12 @@
       "tags": ["placeholder"],
       "default": false,
       "notes": "Neutral Testudo-shell placeholder (600x315). Fallback for standard/article cards whose content has no image, e.g. external news without a thumbnail. Decorative, so alt=\"\". Not a random default: use only where a missing image needs a placeholder."
+    },
+    "small/default/wordmark.png": {
+      "alt": "",
+      "tags": ["placeholder"],
+      "default": false,
+      "notes": "Grey University of Maryland wordmark on light grey (600x315). Alternative to shell.png for cards whose content has no image. Decorative, so alt=\"\". Not a random default: use only where a missing image needs a placeholder."
     },
     "small/default/testudo-square.jpg": {
       "alt": "Testudo statue on the University of Maryland campus",

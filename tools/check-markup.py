@@ -241,6 +241,8 @@ class Checker:
                 self.check_footer(node)
             elif node.tag == 'umd-element-accordion-item':
                 self.check_accordion(node)
+            elif node.tag == 'umd-element-stat':
+                self.check_stat(node)
         for cls, nodes in deprecated_seen.items():
             use = self.deprecated_classes[cls]['use']
             count = f' ({len(nodes)} uses)' if len(nodes) > 1 else ''
@@ -427,6 +429,21 @@ class Checker:
                          f'not wrap, so the links squeeze and their text '
                          f'breaks across lines at narrower widths.',
                          'COMMON-MISTAKES 2.2')
+
+    def check_stat(self, node):
+        if node.attrs.get('data-display') != 'block':
+            return
+        if node.attrs.get('data-theme') == 'dark':
+            self.add('ERROR', node, 'stat-block-dark',
+                     'block stat with data-theme="dark": the card stays light '
+                     'gray while the label turns white, so the label '
+                     'disappears. Leave the theme off, even on a dark band.',
+                     'LAYOUT-PATTERNS.md "Stat Card Grid"')
+        if 'data-decoration-line' in node.attrs:
+            self.add('WARNING', node, 'stat-block-line',
+                     'block stat with data-decoration-line: the block card has '
+                     'its own red top border; the accent line is for plain '
+                     'stats.', 'LAYOUT-PATTERNS.md "Stat Card Grid"')
 
     def check_accordion(self, node):
         for child in node.children:

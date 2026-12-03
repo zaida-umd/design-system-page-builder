@@ -428,6 +428,7 @@ Two things that follow from it:
   - Custom grids (e.g. `news-grid-three`) won't be picked up by the grid entry-animation script and will need an explicit `umd-animation-grid` opt-in marker to animate. Prefer the standard utility so animations work automatically.
 - **Do not** add `data-decoration-line` — the red top border is built into block display; the accent line is for the non-card variant only
 - **Do not** add `data-visual-size="large"` — block already implies large sizing
+- **Do not** add `data-theme="dark"`, even on a dark band. The block card stays light gray while the theme turns the number gold and the label white, so the label disappears. A light block card on a `umd-layout-background-full-dark` band is the intended look; put the band's width lock on an inner `<div>` so the black stays full-bleed
 
 **Slot names:**
 - `slot="stat"` — the number (`<span>` recommended)

@@ -1681,7 +1681,7 @@ Only the following components are used on interior page layouts. Do not place la
 
 ## 22. Default hero — standard, small on non-home landings, centered text
 
-The default hero for landing pages is `umd-element-hero` with `data-display="standard"`. In this mode the image renders as a full background behind the text. **Do not default to `data-display="overlay"`** — the overlay variant is a specific design choice with different visual behavior (composited color overlay panel) and is reserved for when that effect is explicitly desired.
+The default hero for landing pages is `umd-element-hero` with `data-display="standard"`. `standard` is not a value the hero reads: the standard layout is what it renders when `data-display` is absent or unrecognised (`components/source/web-components/hero/base.ts`, the final fall-through). So `data-display="standard"` works, and omitting `data-display` is the same thing; `check-markup.py` warns on the former. In this mode the image renders as a full background behind the text. **Do not default to `data-display="overlay"`** — the overlay variant is a specific design choice with different visual behavior (composited color overlay panel) and is reserved for when that effect is explicitly desired.
 
 ### Home vs. non-home landing
 

@@ -44,9 +44,20 @@
   },
   "hero-overlay-text-offset": {
     "component": "umd-element-hero",
-    "summary": "On viewports wider than about 1660px, the overlay hero's text starts 30px left of every other 1600px-locked section, so the hero headline and the content below it don't line up. Below that width nothing moves.",
+    "summary": "On viewports wider than about 1660px, the overlay hero's text starts 30px left of every other 1600px-locked section, so the hero headline and the content below it don't line up. Below that width nothing moves. Seen live on umd.edu/about, which loads 1.19.5.",
     "cause": "elements/source/composite/hero/overlay.ts: .umd-hero-overlay__text has width calc(100% - 60px) (commit fa06f550a, 'space for button', to clear the animation pause button), and the 1600px lock inside it centres within that narrower box. Reserving the space with padding-right on the text-content, or a margin on the lock, would keep the lock centred on the page.",
+    "introduced": {
+      "commit": "fa06f550a",
+      "date": "2026-06-01",
+      "ticket": "DSYS-3069",
+      "first_release": "web-components-library@1.19.0 (2026-06-22)",
+      "last_unaffected": "web-components-library@1.18.12"
+    },
     "versions_affected": [
+      "1.19.x",
+      "2.0.x",
+      "2.1.0",
+      "2.1.1",
       "2.2.0"
     ],
     "fixed_in": null,

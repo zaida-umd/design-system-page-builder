@@ -1402,7 +1402,7 @@ Use `umd-element-sticky-columns` when any of the following conditions apply:
 - **Visual breathing room** — when a section would otherwise be a long run of stacked rows (many card rows, a long event list, a tall accordion), the sticky column breaks up the monotony and adds white space that improves readability.
 - **Featured item + list** — when there is a featured event, article, special link, or imagery that you want to pair with a scrollable list. Use the overlay card or event feature in the sticky column; the list goes in the static column. This signals editorial hierarchy — one thing is promoted, the rest are browsable.
 
-**An accordion stack with a heading and intro text is a sticky-columns case.** The heading and intro go in the sticky column; the accordions go in the static column as direct children, with no `umd-layout-grid-gap-stacked` wrapper, so they keep their own 8px gap (§32). Set `data-layout-position` to the sticky header's height.
+**On a landing page, an accordion stack with a heading and intro text is a sticky-columns case.** (Sticky columns are landing-only: on an interior page, put the heading and a sentence of rich text above the accordions, in the content column.) The heading and intro go in the sticky column; the accordions go in the static column as direct children, with no `umd-layout-grid-gap-stacked` wrapper, so they keep their own 8px gap (§32). Set `data-layout-position` to the sticky header's height.
 
 **Do not use sticky-columns** when intro copy is absent or when the content column is short enough to read without scrolling — the layout loses its purpose if nothing actually sticks.
 

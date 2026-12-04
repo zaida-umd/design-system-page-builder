@@ -856,26 +856,28 @@ The `eyebrow` slot is optional on pathways, heroes, cards, and section intros. O
 </umd-element-hero>
 ```
 
-### A name that only says where the reader is
+### Home pages: the parent unit's name goes under the headline
 
-An eyebrow that names the unit the site belongs to ("A. James Clark School of
-Engineering", "Department of Mechanical Engineering") or the section the page
-sits in ("People & HR") repeats what the header and breadcrumb already say. The
-hero renders an eyebrow as a gold ribbon, so the repeat becomes the loudest thing
-in the hero. *House practice.*
+On a site's home page, an eyebrow that names the unit the site belongs to ("A.
+James Clark School of Engineering", "Department of Mechanical Engineering")
+repeats what the header already says, and the hero renders it as a gold ribbon,
+so the repeat becomes the loudest thing in the hero. *House practice.*
 
 When the name has to stay, move it under the headline as the first line of the
 hero's `text` slot, in bold capitals (as strategicplan.umd.edu does):
 
 ```html
-<umd-element-hero data-display="stacked" data-theme="dark">
-  <h1 slot="headline">Staff &amp; Hiring</h1>
+<umd-element-hero data-theme="dark">
+  <h1 slot="headline">Everything Clark School faculty and staff need, in one place</h1>
   <div slot="text">
-    <p><strong style="text-transform: uppercase;">People &amp; HR</strong></p>
-    <p>Templates and policies for …</p>
+    <p><strong style="text-transform: uppercase;">A. James Clark School of Engineering</strong></p>
+    <p>Forms, policies, systems, rooms …</p>
   </div>
 </umd-element-hero>
 ```
+
+This is for home pages only. On a section page, an eyebrow that names the
+section ("People &amp; HR") stays an eyebrow.
 
 Write the name in normal case and capitalise it with CSS, so screen readers read
 the words instead of spelling out letters. The style is inline because the hero
@@ -1478,7 +1480,7 @@ Always apply the horizontal spacing class and sticky offset on the host element:
 
 Interior pages are distinct from landing pages in structure, available components, spacing classes, and critical CSS requirements. All rules in this section are verified from the production UMD.edu stylesheet and HTML.
 
-**Commit to one layout.** Don't set an interior hero (`umd-element-hero-minimal`) over landing locks and landing components, or a landing hero over an interior column. On web-team sites, a section page with landing-scale content is built as a landing page throughout (§22). *House practice.*
+**Commit to one layout.** Don't set an interior hero (`umd-element-hero-minimal`) over landing locks and landing components, or a landing hero over an interior column. A section landing page (one that introduces a section and points into it) is built as a landing page throughout (§22). A reference page (policies, forms, templates, resource lists) uses the minimal hero. *House practice.*
 
 ---
 
@@ -1743,7 +1745,7 @@ The default hero for landing pages is `umd-element-hero` with `data-display="sta
 | **Site home page** | Full-height standard hero (omit `data-layout-height`). The home page can carry homepage-scale visual weight. |
 | **Any other landing** (department, program, sub-section) | `data-display="standard" data-layout-height="small"`. A full-height hero on a non-home landing reads as a homepage and over-emphasizes the section. |
 | **Interior page** | `data-display="standard" data-layout-height="small"` (same as non-home landing). See §21. |
-| **Non-home landing with no photography** | `data-display="stacked" data-theme="dark"` with no `image` slot. The house hero for a section page that has no image; not `umd-element-hero-minimal`, which belongs to interior pages (§21). |
+| **Section landing page with no photography** | `data-display="stacked" data-theme="dark"` with no `image` slot. Only for pages that are landing pages; a reference page keeps `umd-element-hero-minimal` (§21). |
 | **Text-over-image with overlay panel** | `data-display="overlay"` (any page type) — explicit design choice only. Since components 1.19.0 its text sits 30px left of the page's other sections above about 1660px (`ds-known-issues.json`: `hero-overlay-text-offset`); prefer the standard hero until that ships fixed. |
 
 ### Text alignment

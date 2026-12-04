@@ -416,7 +416,7 @@ Two things that follow from it:
 
 ## Stat Card Grid (block stats in a grid)
 
-**Use only when the user asks for the "card" version of stats** — `umd-element-stat data-display="block"`. The block variant renders each stat as a filled card with a red top border, gray background, and a watermark texture. For the plain (non-card) stat layout, use the default `umd-element-stat` in any grid or sticky-columns layout — both are valid.
+**Use when the user or the source design asks for the "card" version of stats** — `umd-element-stat data-display="block"`. When recreating a page, keep the stat variant the source design uses. On a home page, a row of block stats on a `umd-layout-background-full-dark` band that runs straight on from a dark hero reads as one block with the hero and sets the stats apart from it (ClarkNet home). The block variant renders each stat as a filled card with a red top border, gray background, and a watermark texture. For the plain (non-card) stat layout, use the default `umd-element-stat` in any grid or sticky-columns layout — both are valid.
 
 **Required pieces for a stat card grid:**
 - `data-display="block"` on every `umd-element-stat`

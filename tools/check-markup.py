@@ -351,16 +351,27 @@ class Checker:
                      'RULES.md §4')
 
     def check_breadcrumb(self, node):
-        if not self.issue_active('breadcrumb-list-items'):
-            return
         for child in node.children:
-            if child.attrs.get('slot') == 'paths' and any(
-                    d.tag == 'li' for d in child.descendants()):
-                self.add('ERROR', child, 'ds-breadcrumb-list-items',
-                         'breadcrumb links are in <li> items, so they render '
-                         'with no separators and reversed colours. '
-                         + self.issue_note('breadcrumb-list-items'),
-                         'RULES.md §21')
+            if child.attrs.get('slot') != 'paths':
+                continue
+            if any(d.tag == 'li' for d in child.descendants()):
+                if self.issue_active('breadcrumb-list-items'):
+                    self.add('ERROR', child, 'ds-breadcrumb-list-items',
+                             'breadcrumb links are in <li> items, so they '
+                             'render with no separators and reversed colours. '
+                             + self.issue_note('breadcrumb-list-items'),
+                             'RULES.md §21')
+                continue
+            # The component draws a separator only after a link, so every
+            # crumb before the current page has to be one.
+            for crumb in child.children[:-1]:
+                if crumb.tag != 'a':
+                    self.add('ERROR', crumb, 'breadcrumb-unlinked-crumb',
+                             f'breadcrumb crumb <{crumb.tag}> before the '
+                             'current page is not a link, so no separator '
+                             'follows it and it runs into the next crumb. '
+                             'Link it, or leave that level out.',
+                             'RULES.md §21')
 
     def check_pathway(self, node):
         if not self.issue_active('pathway-standard-theme'):

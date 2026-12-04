@@ -856,6 +856,32 @@ The `eyebrow` slot is optional on pathways, heroes, cards, and section intros. O
 </umd-element-hero>
 ```
 
+### A name that only says where the reader is
+
+An eyebrow that names the unit the site belongs to ("A. James Clark School of
+Engineering", "Department of Mechanical Engineering") or the section the page
+sits in ("People & HR") repeats what the header and breadcrumb already say. The
+hero renders an eyebrow as a gold ribbon, so the repeat becomes the loudest thing
+in the hero. *House practice.*
+
+When the name has to stay, move it under the headline as the first line of the
+hero's `text` slot, in bold capitals (as strategicplan.umd.edu does):
+
+```html
+<umd-element-hero data-display="stacked" data-theme="dark">
+  <h1 slot="headline">Staff &amp; Hiring</h1>
+  <div slot="text">
+    <p><strong style="text-transform: uppercase;">People &amp; HR</strong></p>
+    <p>Templates and policies for …</p>
+  </div>
+</umd-element-hero>
+```
+
+Write the name in normal case and capitalise it with CSS, so screen readers read
+the words instead of spelling out letters. The style is inline because the hero
+copies its `text` slot into its shadow root: the light-DOM `<strong>` is not
+what renders, so a page class never reaches it.
+
 ---
 
 ## 14. `data-theme` does not cascade
@@ -1306,6 +1332,27 @@ These rich text sections use the 992px lock, not the 1280px normal lock. See §1
 
 Do not place `umd-element-call-to-action` directly in the rich text div without a wrapper. The `umd-layout-grid-inline-tablet-rows` wrapper handles stacking on mobile and inline flex at tablet+. Each CTA still needs its own `data-theme="dark"` on dark backgrounds (theme does not cascade — see §14).
 
+**Accordion bodies are rich text.** The accordion leaves its `text` slot
+unstyled on purpose. Put `umd-text-rich-advanced` on the slot element, or links
+render browser-default blue and lists lose their spacing (*Defect*;
+`check-markup.py` warns with `accordion-text-unstyled`):
+
+```html
+<umd-element-accordion-item>
+  <p slot="headline">Graduate students</p>
+  <div slot="text" class="umd-text-rich-advanced">
+    <h3 class="umd-sans-large">Assistantship resources</h3>
+    <ul><li><a href="…">Policies for graduate assistantships</a> (Graduate Catalog)</li></ul>
+  </div>
+</umd-element-accordion-item>
+```
+
+- **Sub-headings inside a body are `<h3 class="umd-sans-large">`**: 18px bold.
+  A bare `<h3>` renders at body size and weight and disappears; a
+  `umd-sans-extralarge` heading (32px) outshouts the accordion's own headline.
+- **List items hold their content directly**, not in a `<div>`. The extra block
+  box adds nothing and can wrap the text after a link onto its own line.
+
 ---
 
 ## 19. No vertical spacing between adjacent dark sections
@@ -1352,6 +1399,8 @@ Use `umd-element-sticky-columns` when any of the following conditions apply:
 - **Meaningful intro text** — even a 2-sentence paragraph qualifies. The sticky column keeps the editorial context visible while the user scrolls the content column. A single short label or eyebrow alone is not enough.
 - **Visual breathing room** — when a section would otherwise be a long run of stacked rows (many card rows, a long event list, a tall accordion), the sticky column breaks up the monotony and adds white space that improves readability.
 - **Featured item + list** — when there is a featured event, article, special link, or imagery that you want to pair with a scrollable list. Use the overlay card or event feature in the sticky column; the list goes in the static column. This signals editorial hierarchy — one thing is promoted, the rest are browsable.
+
+**An accordion stack with a heading and intro text is a sticky-columns case.** The heading and intro go in the sticky column; the accordions go in the static column as direct children, with no `umd-layout-grid-gap-stacked` wrapper, so they keep their own 8px gap (§32). Set `data-layout-position` to the sticky header's height.
 
 **Do not use sticky-columns** when intro copy is absent or when the content column is short enough to read without scrolling — the layout loses its purpose if nothing actually sticks.
 
@@ -1428,6 +1477,8 @@ Always apply the horizontal spacing class and sticky offset on the host element:
 ## 21. Interior page layout
 
 Interior pages are distinct from landing pages in structure, available components, spacing classes, and critical CSS requirements. All rules in this section are verified from the production UMD.edu stylesheet and HTML.
+
+**Commit to one layout.** Don't set an interior hero (`umd-element-hero-minimal`) over landing locks and landing components, or a landing hero over an interior column. On web-team sites, a section page with landing-scale content is built as a landing page throughout (§22). *House practice.*
 
 ---
 
@@ -1538,6 +1589,8 @@ Rules for `slot="paths"` content:
 - First link: `<a href="/" aria-label="Return Home"><span aria-hidden="true">Home</span></a>`
 - Intermediate links: `<a href="..."><span>Label</span></a>`
 - Current page: `<p aria-label="Current Page"><span>Label</span></p>` (not a link)
+- **Every crumb before the current page is a link.** The component draws a separator only after a link (`.breadcrumb-path + *::before`), so an unlinked crumb in the middle runs straight into the next one ("People &amp; HRStaff &amp; Hiring"). If a level has no page of its own, leave it out of the trail. *Defect.*
+- On a landing-layout page the breadcrumb sits in the same place: after the hero, in its own wrapper with the page's width lock.
 
 ---
 
@@ -1690,7 +1743,8 @@ The default hero for landing pages is `umd-element-hero` with `data-display="sta
 | **Site home page** | Full-height standard hero (omit `data-layout-height`). The home page can carry homepage-scale visual weight. |
 | **Any other landing** (department, program, sub-section) | `data-display="standard" data-layout-height="small"`. A full-height hero on a non-home landing reads as a homepage and over-emphasizes the section. |
 | **Interior page** | `data-display="standard" data-layout-height="small"` (same as non-home landing). See §21. |
-| **Text-over-image with overlay panel** | `data-display="overlay"` (any page type) — explicit design choice only. |
+| **Non-home landing with no photography** | `data-display="stacked" data-theme="dark"` with no `image` slot. The house hero for a section page that has no image; not `umd-element-hero-minimal`, which belongs to interior pages (§21). |
+| **Text-over-image with overlay panel** | `data-display="overlay"` (any page type) — explicit design choice only. Since components 1.19.0 its text sits 30px left of the page's other sections above about 1660px (`ds-known-issues.json`: `hero-overlay-text-offset`); prefer the standard hero until that ships fixed. |
 
 ### Text alignment
 

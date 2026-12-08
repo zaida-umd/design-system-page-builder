@@ -48,7 +48,7 @@
       "list": "Horizontal row with image on one side.",
       "tabular": "Compact table-row-style for dense directories."
     },
-    "notes": "Email and phone slots accept anchor tags for proper mailto:/tel: links. For grid layouts, use umd-layout-grid-border-four/three/two (see LAYOUT-PATTERNS.md) with class='umd-shell-person-grid-helper' on every host element — this class is required for responsive cell padding via container queries. This component re-renders ADDITIVELY when it reconnects: taking a card out of the DOM and putting it back appends a second .person-block to its shadow root, so the card draws the same person twice at double height. Build dynamic lists from data and append on paging - never move an existing card. See OVERRIDES.md \"Dynamic person lists\".",
+    "notes": "Email and phone slots accept anchor tags for proper mailto:/tel: links. For grid layouts, use umd-layout-grid-border-four/three/two (see LAYOUT-PATTERNS.md) with class='umd-shell-person-grid-helper' on every host element — this class is required for responsive cell padding via container queries. This component re-renders ADDITIVELY when it reconnects: taking a card out of the DOM and putting it back appends a second .person-block to its shadow root, so the card draws the same person twice at double height. Build dynamic lists from data and append on paging - never move an existing card. See OVERRIDES.md \"Dynamic person lists\". With no image slot, the default block display draws a grey stock silhouette in the image area, so a set of block cards with no portraits renders as placeholder portraits. Use data-display='tabular' when there are no photos (verified on 2.2.0).",
     "source": "npm",
     "priority": 2
   },

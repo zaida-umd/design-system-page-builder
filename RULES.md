@@ -1480,7 +1480,9 @@ Always apply the horizontal spacing class and sticky offset on the host element:
 
 Interior pages are distinct from landing pages in structure, available components, spacing classes, and critical CSS requirements. All rules in this section are verified from the production UMD.edu stylesheet and HTML.
 
-**Commit to one layout.** Don't set an interior hero (`umd-element-hero-minimal`) over landing locks and landing components, or a landing hero over an interior column. A section landing page (one that introduces a section and points into it) is built as a landing page throughout (§22). A reference page (policies, forms, templates, resource lists) uses the minimal hero. *House practice.*
+**Commit to one layout.** Don't set an interior hero (`umd-element-hero-minimal`) over landing locks and landing components, or a landing hero over an interior column. *House practice.*
+
+**Which pages are landing pages: the page a main-nav section link points to.** Those take the landing layout throughout: landing hero (§22), landing locks, landing spacing. Every page below them is an interior page, whatever its content, with the minimal hero and one interior column. Decide from the site's navigation, not from how much the page holds or how visual it is, so that every section of a site gets the same treatment. Exceptions are allowed where a page's role calls for it, and should be few and named: on ClarkNet, Getting Started is a landing page because it is the site's front door for new staff, though it sits under People & HR, and Staff & Hiring, which the People & HR link points to, is an interior page of policies and templates. *House practice.*
 
 ---
 

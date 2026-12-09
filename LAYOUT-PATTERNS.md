@@ -575,11 +575,11 @@ Production pattern (umd.edu/art "The Clarice", umd.edu/academics "Top of the Cla
 ```
 
 ```html
-<!-- ✓ Dark section with body copy — headline + text + primary CTA + line accent leading into masonry -->
+<!-- ✓ Dark section with body copy — headline + text + primary CTA leading into masonry -->
 <section class="umd-layout-background-full-dark umd-layout-vertical-landing">
   <div class="umd-layout-space-horizontal-normal">
 
-    <umd-element-section-intro data-theme="dark" include-separator class="umd-layout-vertical-landing-child">
+    <umd-element-section-intro data-theme="dark" class="umd-layout-vertical-landing-child">
       <h2 slot="headline">Welcome to the College of Information</h2>
       <div slot="text">
         <p>The University of Maryland College of Information is a top-ranked research and teaching college where faculty, staff, and students are passionate about using information and technology.</p>
@@ -603,7 +603,7 @@ Production pattern (umd.edu/art "The Clarice", umd.edu/academics "Top of the Cla
 ```
 
 Notes:
-- `include-separator` — boolean attribute that adds a decorative red vertical line accent above the headline. **Off by default:** use it only when the design asks for it (see `/evaluate-design`, "Section intros")
+- `include-separator` — boolean attribute that adds a decorative red vertical line accent above the headline. **Off by default:** leave it off on an intro over content; it fits an intro standing alone as its own section, such as a closing call to action on a dark band. Informational sites may skip it entirely (see `/evaluate-design`, "Section intros")
 - `slot="text"` accepts a `<div>` with `<p>` body copy; renders between headline and actions
 - `data-display="primary"` on the CTA is appropriate here — dark sections use `data-theme="dark"` on the CTA too
 - The `umd-layout-vertical-landing-child` class goes on `umd-element-section-intro`, not on the grid

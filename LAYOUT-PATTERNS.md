@@ -603,7 +603,7 @@ Production pattern (umd.edu/art "The Clarice", umd.edu/academics "Top of the Cla
 ```
 
 Notes:
-- `include-separator` — boolean attribute that adds a decorative red vertical line accent above the headline
+- `include-separator` — boolean attribute that adds a decorative red vertical line accent above the headline. **Off by default:** use it only when the design asks for it (see `/evaluate-design`, "Section intros")
 - `slot="text"` accepts a `<div>` with `<p>` body copy; renders between headline and actions
 - `data-display="primary"` on the CTA is appropriate here — dark sections use `data-theme="dark"` on the CTA too
 - The `umd-layout-vertical-landing-child` class goes on `umd-element-section-intro`, not on the grid

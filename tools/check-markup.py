@@ -243,6 +243,9 @@ class Checker:
                 self.check_accordion(node)
             elif node.tag == 'umd-element-stat':
                 self.check_stat(node)
+            if any(c.startswith(('umd-layout-grid-gap', 'umd-grid-gap'))
+                   for c in node.classes()):
+                self.check_self_spacing_in_grid(node)
         for cls, nodes in deprecated_seen.items():
             use = self.deprecated_classes[cls]['use']
             count = f' ({len(nodes)} uses)' if len(nodes) > 1 else ''
@@ -455,6 +458,23 @@ class Checker:
                      'block stat with data-decoration-line: the block card has '
                      'its own red top border; the accent line is for plain '
                      'stats.', 'LAYOUT-PATTERNS.md "Stat Card Grid"')
+
+    def check_self_spacing_in_grid(self, node):
+        # Accordion items and tabular person rows space themselves with an
+        # adjacent-sibling margin; a gap grid adds its gap on top of it.
+        kinds = set()
+        for child in node.children:
+            if child.tag == 'umd-element-accordion-item':
+                kinds.add('accordion items (RULES.md §32)')
+            elif (child.tag == 'umd-element-person'
+                  and child.attrs.get('data-display') == 'tabular'):
+                kinds.add('tabular person rows (RULES.md §43)')
+        if kinds:
+            self.add('WARNING', node, 'self-spacing-in-grid',
+                     'gap grid around ' + ' and '.join(sorted(kinds)) + '. '
+                     'They space themselves as direct siblings, so the grid '
+                     'gap stacks on their own margin. Remove the wrapper.',
+                     'RULES.md §32, §43')
 
     def check_accordion(self, node):
         for child in node.children:

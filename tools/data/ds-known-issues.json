@@ -13,8 +13,8 @@
     ],
     "fixed_in": null,
     "upstream_ticket": null,
-    "workaround": "Dark: wrap the pathway in a black section so the column edge disappears (RULES §5, §24). Maryland: no page-level workaround hides the red column; use the overlay variant or a banner promo.",
-    "workaround_rule": "RULES.md §5, §24"
+    "workaround": "Ask for an image first: the standard pathway is meant to carry one. Dark, no image: keep the pathway on a black full-width band (umd-layout-background-full-dark) when its eyebrow matters, or use a dark section intro on the band when it doesn't (the section intro has no eyebrow slot). Maryland: no page-level workaround hides the red column; use the overlay variant or a banner promo.",
+    "workaround_rule": "RULES.md §5"
   },
   "breadcrumb-list-items": {
     "component": "umd-element-breadcrumb",

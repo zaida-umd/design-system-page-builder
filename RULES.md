@@ -138,6 +138,13 @@ The standard pathway (`umd-element-pathway` with no `data-display`) renders a tw
 
 **Rule:** Standard pathway must only be used when a dark section wrapper (`background: #000` or similar) contains the entire component — so both columns sit within a contained dark field.
 
+**A standard pathway is meant to carry an image.** Ask for one first. When a dark pathway has no image and none is coming, either *(House practice)*:
+
+- **keep the pathway on a dark full-width band** (`section.umd-layout-background-full-dark`) when its eyebrow matters: the band hides the text column's unfilled edge; or
+- **use a dark section intro on the band** (`umd-element-section-intro data-theme="dark"`) when it doesn't: with no image, a pathway is a headline, text and an action, which is what a section intro holds. The section intro has no eyebrow slot, so the eyebrow is dropped.
+
+A Maryland (red) pathway with no image has no band that hides its column: use the overlay variant or a banner promo (`tools/data/ds-known-issues.json`, `pathway-standard-theme`).
+
 **`data-theme="light"` is unimplemented on the standard pathway** in web-components-library through 1.19.5 — upstream `composite/pathway/standard.js` only paints dark/maryland text-column backgrounds, so a light standard pathway renders with no panel at all and fails silently. For a light pathway with the gray offset panel, use the overlay variant: `data-display="overlay" data-theme="light"` (self-contained — see below — and includes the scroll-driven panel entrance animation).
 
 ```html
@@ -708,7 +715,7 @@ Pathway and hero components manage their own internal horizontal spacing — do 
 | `umd-layout-grid-border-four` / `-three` / `-two` | `umd-layout-space-horizontal-larger` (1600px) | Person cards directory grid |
 | `umd-layout-grid-columns-four` | `umd-layout-space-horizontal-larger` (1600px) | Standard 4-column card grid |
 | `umd-layout-grid-gap-two` | `umd-layout-space-horizontal-larger` (1600px) | 2-column content grid |
-| `umd-layout-grid-gap-stacked` | `umd-layout-space-horizontal-larger` (1600px) | Single-column stacked list (used inside sticky-columns static slot) |
+| `umd-layout-grid-gap-stacked` | `umd-layout-space-horizontal-larger` (1600px) | Single-column stacked list of cards or events (used inside sticky-columns static slot). Never around accordions (§32) or tabular person rows (§43), which space themselves |
 | Card list / event list (standalone) | `umd-layout-space-horizontal-small` (992px) | See §33 |
 | `umd-element-tabs` (landing page) | `umd-layout-space-horizontal-small` (992px) | Centred. See below |
 | Card list / event list (inside sticky-columns) | `umd-layout-space-horizontal-larger` (1600px) via host | See §33 |
@@ -1911,6 +1918,8 @@ The carousel ships its own dark SVG-textured background, so slotted cards must b
 
 **`slot="headline"` is functionally required.** The DS source marks it optional, but omitting it leaves the full-bleed dark carousel floating without section context on the page. Always include a headline.
 
+**Not directly under a dark hero.** The carousel's dark textured surface, with only a breadcrumb between it and a dark hero, reads as one heavy black block at the top of the page. In that position use the thumbnail carousel (below), which is light, with a `umd-element-section-intro` above it carrying the headline and text. *House practice.*
+
 **Preferred card type: `umd-element-card-overlay`** — image-driven overlay cards fit the dark texture naturally. `umd-element-card data-theme="dark"` is also valid when cards have substantive body copy beyond the headline, but overlay cards are the common production pattern.
 
 | Card | When to use |
@@ -1968,6 +1977,8 @@ The thumbnail carousel reads `data-thumbnail` from the **host element** of each 
 | Card | How |
 |---|---|
 | `umd-element-card` | Set `data-visual-transparent="true"`, `data-visual-image-aligned="true"`, and `data-thumbnail="<url>"` on the host. **This is the only sanctioned slide for thumbnail carousels.** |
+
+**It works without images.** With no `data-thumbnail` and no `image` slot, the thumbnail strip doesn't render and the arrows page through the cards: four at a time at desktop width, one on mobile. A directory with no photography can use it (verified on 2.2.0, ClarkNet Departments & Institutes). The carousel has no headline slot, so put a section intro above it.
 
 Do **not** use `umd-element-person-bio` — even for ambassador / people content. Use `umd-element-card` (with the attributes above) and put the person's name in `slot="headline"` and bio details in `slot="text"`. Do **not** use `umd-element-card-overlay` — overlay cards always render their own background, which conflicts with the carousel's surface.
 
@@ -2301,6 +2312,18 @@ body-weight text.
 </div>
 ```
 
+**In a card, the CTA is secondary.** A standard card (`umd-element-card`) or overlay card that carries an action uses `data-display="secondary"`, not `outline` or `primary`. The headline link is the card's main affordance; the secondary arrow link sits under the text without competing with it. Outline buttons in cards are non-standard (seen on ClarkNet). Overlay cards: see §16 for the full CTA pattern. *House practice.*
+
+```html
+<umd-element-card data-visual-image-aligned="true" data-visual-bordered="true">
+  <p slot="headline"><a href="…">Zaratan HPC cluster</a></p>
+  <div slot="text"><p>…</p></div>
+  <div slot="actions">
+    <umd-element-call-to-action data-display="secondary"><a href="…">Getting started</a></umd-element-call-to-action>
+  </div>
+</umd-element-card>
+```
+
 **But it is not always a CTA**, and that is by design — the slot is generic so
 components can put other affordances there. Person components are the clearest
 example: `umd-element-person` and friends style the actions container with
@@ -2464,3 +2487,44 @@ Confirmed on clarknet.cool.umd.edu (3 December 2026), and in the source at web-c
 ```
 
 Other components rebuild or clone slotted content too (the footer's social links are cloned). Check the rendered page for hidden text that shows.
+
+---
+
+## 43. Tabular person rows space themselves — no grid wrapper
+
+`umd-element-person data-display="tabular"` rows are spaced by the design
+system: each row after the first gets a 24px top margin, a 1px divider and 24px
+top padding (`styles/source/web-components.ts`, `personTabular`, an
+adjacent-sibling rule). They work like accordions (§32): put them in as direct
+siblings.
+
+A grid wrapper (`umd-layout-grid-gap-stacked` or any gap grid) adds its gap on
+top of that margin, so each row gets up to 64px of space under its text and 24px
+above the divider. It reads as an extra space at the bottom of every row. This
+holds inside a sticky-columns static column too. *Defect.*
+
+```html
+<!-- ✗ Wrong — the grid gap stacks on the rows' own margin -->
+<div slot="static-column">
+  <div class="umd-layout-grid-gap-stacked">
+    <umd-element-person data-display="tabular">…</umd-element-person>
+    <umd-element-person data-display="tabular">…</umd-element-person>
+  </div>
+</div>
+
+<!-- ✓ Right — direct siblings -->
+<div slot="static-column">
+  <umd-element-person data-display="tabular">…</umd-element-person>
+  <umd-element-person data-display="tabular">…</umd-element-person>
+</div>
+```
+
+**Block person cards with no portrait.** With no `image` slot, the default block
+display draws a grey stock silhouette. A small featured set, such as three
+leaders, keeps block cards in the bordered person grid
+(`umd-layout-grid-border-three`, `umd-shell-person-grid-helper` on each card)
+and asks for portraits. A long list with no photos takes tabular rows. *House
+practice.*
+
+> Verified 2026-12-08 against components 2.2.0, ClarkNet Senate.
+

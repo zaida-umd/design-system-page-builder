@@ -321,6 +321,10 @@ class Checker:
             present.add(slot)
             if slot in comp['slots']:
                 continue
+            # registry/ writes an author-named slot as "slide-content-{id}"
+            if any('{' in s and slot.startswith(s.split('{')[0])
+                   for s in comp['slots']):
+                continue
             if slot in self.ds_deprecated_slots:
                 self.add('WARNING', child, 'slot-deprecated',
                          f'{node.tag} slot="{slot}": deprecated slot name. '
@@ -352,6 +356,74 @@ class Checker:
                      'umd-element-navigation-sticky. Use the header\'s own '
                      '`sticky` attribute instead.', 'COMMON-MISTAKES 2.3, '
                      'RULES.md §4')
+        self.check_drawer(node)
+
+    def check_drawer(self, node):
+        """The hamburger drawer: every panel opens, and no utility dropdown is
+        left without a counterpart. The drawer is written by hand, separately
+        from the desktop navigation, so nothing else notices when it's not."""
+        slotted = {}
+        for child in node.children:
+            slotted.setdefault(child.attrs.get('slot'), []).append(child)
+
+        def within(*names):
+            return [d for n in names for c in slotted.get(n, [])
+                    for d in c.descendants()]
+
+        drawer = within('primary-slide-links', 'primary-slide-secondary-links',
+                        'children-slides')
+        refs = {d.attrs['data-child-ref'] for d in drawer
+                if d.attrs.get('data-child-ref')}
+        orphans = set()
+        for group in within('children-slides'):
+            ref = group.attrs.get('data-parent-ref')
+            if ref is not None and ref not in refs:
+                orphans.add(group)
+                self.add('ERROR', group, 'drawer-orphan-panel',
+                         f'drawer panel data-parent-ref="{ref}" has no link '
+                         f'or label with data-child-ref="{ref}", so the '
+                         f'component drops the panel and its links.',
+                         'LAYOUT-PATTERNS.md "The same dropdown in the '
+                         'hamburger drawer"')
+            content = group.attrs.get('content-slot')
+            if content and content not in slotted:
+                self.add('ERROR', group, 'drawer-missing-content',
+                         f'content-slot="{content}" names a slot this header '
+                         f'does not have, so nothing shows in the panel.',
+                         'LAYOUT-PATTERNS.md "Nav Promo"')
+
+        def text(a):
+            return ' '.join(a.all_text().split()).lower()
+
+        # Without primary-slide-links there is no hamburger, so nothing in
+        # the other drawer slots can be reached.
+        has_drawer = any(d.tag == 'a' for d in within('primary-slide-links'))
+        reachable = [d for d in drawer if has_drawer and d.tag == 'a'
+                     and not any(a in orphans for a in d.ancestors())]
+        texts = {text(a) for a in reachable}
+        hrefs = {a.attrs.get('href', '') for a in reachable} - {'', '#'}
+
+        for panel in within('utility-navigation'):
+            if 'umd-shell-utility-links' not in panel.classes():
+                continue
+            links = [d for d in panel.descendants() if d.tag == 'a']
+            missing = [a for a in links if text(a) not in texts
+                       and a.attrs.get('href', '') not in hrefs]
+            if not missing:
+                continue
+            names = ', '.join(f'"{" ".join(a.all_text().split())}"'
+                              for a in missing[:4])
+            if len(missing) > 4:
+                names += f' and {len(missing) - 4} more'
+            what = ('has no counterpart in the hamburger drawer'
+                    if len(missing) == len(links) else
+                    'does not match the hamburger drawer')
+            self.add('ERROR', panel, 'drawer-missing-dropdown',
+                     f'utility dropdown {what}. Missing there: {names}. The '
+                     f'utility row is hidden on small screens, so these links '
+                     f'cannot be reached from the menu on a phone.',
+                     'RULES.md §4, LAYOUT-PATTERNS.md "The same dropdown in '
+                     'the hamburger drawer"')
 
     def check_breadcrumb(self, node):
         for child in node.children:

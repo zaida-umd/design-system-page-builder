@@ -104,7 +104,7 @@ The `slot="utility-navigation"` content is styled almost entirely by light-DOM C
 
 ### Two valid markup patterns — the `gap` reset applies to only one
 
-**Shell pattern (canonical, matches umd.edu).** Plain `<div slot="utility-navigation">` → one `.umd-shell-utility-item` per link → `.umd-shell-utility-actions` → `<a class="umd-sans-smaller">`. For a dropdown item, use a `<button>` toggle + sibling `.umd-shell-utility-links[aria-hidden]` panel — see [LAYOUT-PATTERNS.md](LAYOUT-PATTERNS.md) for the full recipe + JS. Each item carries its own separator margins, so §11 zeroes the shadow gap.
+**Shell pattern (canonical, matches umd.edu).** Plain `<div slot="utility-navigation">` → one `.umd-shell-utility-item` per link → `.umd-shell-utility-actions` → `<a class="umd-sans-smaller">`. For a dropdown item, use a `<button>` toggle + sibling `.umd-shell-utility-links[aria-hidden]` panel — see [LAYOUT-PATTERNS.md](LAYOUT-PATTERNS.md) for the full recipe + JS. Each item carries its own separator margins, so §11 zeroes the shadow gap. A utility dropdown also needs a counterpart in the hamburger drawer (same recipe), because the utility row is hidden on small screens.
 
 **Flat-link pattern.** Plain `<a>` children directly in the slot (`<div slot="utility-navigation"><a>Visit</a><a>Connect</a></div>`) — simpler, and common when a site wants two or three bare links with no separators or dropdowns.
 

@@ -59,8 +59,20 @@
       {
         "name": "primary-slide-secondary-links",
         "required": false,
-        "description": "Secondary action links shown below the primary mobile nav links (e.g. Apply Now, Give). Use a <div> with bare <a> children.",
+        "description": "Secondary action links shown below the primary mobile nav links (e.g. Apply Now, Give). Use a <div> with bare <a> children. A child with data-child-ref opens a matching children-slides panel; a label that is not a link should be a <span>, not a <p> (which renders gray).",
         "example": "<div slot=\"primary-slide-secondary-links\"><a href=\"/apply\">Apply Now</a><a href=\"/give\">Give</a></div>"
+      },
+      {
+        "name": "primary-slide-content",
+        "required": false,
+        "description": "Content below the links on the drawer's first panel. Use it for the CTA, because the header's cta-url button is hidden on small screens.",
+        "example": "<div slot=\"primary-slide-content\"><umd-element-call-to-action data-display=\"primary\"><a href=\"/apply\"><span>Apply Now</span></a></umd-element-call-to-action></div>"
+      },
+      {
+        "name": "slide-content-{id}",
+        "required": false,
+        "description": "Content at the bottom of one drawer panel, usually a nav promo. The matching children-slides group names it with content-slot='slide-content-{id}'. See LAYOUT-PATTERNS.md, Nav Promo.",
+        "example": "<div slot=\"slide-content-about\"><div class=\"umd-shell-nav-promo\">…</div></div>"
       }
     ],
     "attrs": [

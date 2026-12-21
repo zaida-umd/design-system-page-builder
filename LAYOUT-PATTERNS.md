@@ -1383,8 +1383,8 @@ The DS has **no native dropdown** for this slot. Production uses a `<button>` to
   <div class="umd-shell-utility-actions">
     <button class="umd-sans-smaller" aria-controls="giving-dropdown" aria-expanded="false" aria-label="Toggle for Giving links">
       <span aria-hidden="true">Giving</span>
-      <svg aria-hidden="true" width="11" height="7" viewBox="0 0 11 7" fill="none">
-        <path fill-rule="evenodd" clip-rule="evenodd" d="M5.3136 3.70222L8.16278 0.5L10.625 0.500009L6.63731 5.18995L6.63916 5.19202L5.31635 6.75L5.3136 6.74677L5.31086 6.74999L3.98805 5.19201L3.98989 5.18995L0.00221157 0.500005L2.46443 0.500007L5.3136 3.70222Z"/>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 96 96">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M48.4911 53.6177L71.2846 28L90.9823 28.0001L59.0808 65.5196L59.0956 65.5361L48.5131 78L48.4911 77.9742L48.4692 78L37.8867 65.5361L37.9014 65.5196L6 28H25.6977L48.4911 53.6177Z"/>
       </svg>
     </button>
   </div>
@@ -1418,23 +1418,77 @@ The DS has **no native dropdown** for this slot. Production uses a `<button>` to
 </script>
 ```
 
----
+The panel is deliberately quieter than the main-nav dropdowns: thin gray border, no red line, regular-weight links, color-only hover. Don't restyle it to match `umd-element-nav-item`.
 
-## Nav Dropdown Promo (`slot="dropdown-callout"`)
+### The same dropdown in the hamburger drawer
 
-`umd-element-nav-item` projects this slot through a real `<slot>`, so the promo stays in the light DOM. The component's shadow CSS cannot reach it and `critical.css` does not style it, so a bare `<a>` renders default blue until the project adds its own rules to `shared/chrome.css`. Use the CMS class names.
+The utility row is hidden on small screens, so a utility dropdown needs a counterpart in the drawer or its links are unreachable on a phone. The drawer supports this natively: put a label with `data-child-ref` in `primary-slide-secondary-links` and a matching group in `children-slides`. The component adds the arrow, the second panel and the Back button.
 
 ```html
-<div slot="dropdown-callout" class="umd-shell-nav-promo">
-  <a href="…">
-    <img src="…" alt="" />
-    <span class="umd-shell-nav-promo-headline">All Programs</span>
-    <span class="umd-shell-nav-promo-text">Short supporting line.</span>
-  </a>
+<div slot="primary-slide-secondary-links">
+  <a href="/visit"><span>Visit UMD</span></a>
+  <!-- Label only, not a link: use <span>, not <p> -->
+  <span data-child-ref="information-for"><span>Information for:</span></span>
+</div>
+<div slot="children-slides">
+  <div data-parent-ref="information-for">
+    <a href="/prospective"><span>Prospective Students</span></a>
+    <a href="/families"><span>Parents &amp; Families</span></a>
+  </div>
 </div>
 ```
 
-At minimum, state the anchor color and remove its underline, and make the image `display: block; width: 100%`. The shadow gives the column a 232px minimum width; everything inside it is the project's.
+- **No CSS to add.** The drawer clones these into the shadow root and styles them: left-aligned, regular weight, red on hover, the same treatment as the desktop panel.
+- **Use `<span>` for the label, not `<p>`.** The shadow reset colors every `<p>` `#454545`, so a `<p>` label renders gray beside black links.
+- The two `ref` values must match exactly, and must not reuse a section's ref. Without a matching label the component logs an error and drops the panel.
+- **Write the links in both places.** The drawer is not generated from the desktop dropdown. `tools/check-markup.py` reports an error when a dropdown link is missing from the drawer (`drawer-missing-dropdown`) or a panel has no label (`drawer-orphan-panel`).
+
+---
+
+## Nav Promo (main-nav dropdown and hamburger drawer)
+
+One image, headline and short line, used in two places with the same inner markup. Both slots project through a real `<slot>`, so the promo stays in the light DOM; `critical.css` §11 layer D styles it. Use the CMS class names.
+
+**In a main-nav dropdown**, inside `umd-element-nav-item`:
+
+```html
+<div slot="dropdown-callout" class="umd-shell-nav-promo">
+  <a class="umd-shell-nav-promo-img" href="…" aria-label="All Programs"><img src="…" alt="" /></a>
+  <div class="umd-shell-nav-promo-content">
+    <a class="umd-shell-nav-promo-headline umd-interactive-sans-small umd-animation-line-slide-black" href="…"><span>All Programs</span></a>
+    <div class="umd-shell-nav-promo-text"><p>Short supporting line.</p></div>
+  </div>
+</div>
+```
+
+**In the drawer**, at the bottom of a section's panel. The wrapper is a direct child of `umd-element-navigation-header`, and `content-slot` on the panel's group names it:
+
+```html
+<div slot="children-slides">
+  <div data-parent-ref="academics" content-slot="slide-content-academics">
+    <a href="/programs"><span>All Programs</span></a>
+  </div>
+</div>
+<div slot="slide-content-academics">
+  <div class="umd-shell-nav-promo">
+    <a class="umd-shell-nav-promo-img" href="…" aria-label="All Programs"><img src="…" alt="" /></a>
+    <div class="umd-shell-nav-promo-content">
+      <a class="umd-shell-nav-promo-headline umd-interactive-sans-small umd-animation-line-slide-black" href="…"><span>All Programs</span></a>
+      <div class="umd-shell-nav-promo-text"><p>Short supporting line.</p></div>
+    </div>
+  </div>
+</div>
+```
+
+The slot name must start with `slide-content` (the CSS matches on it) and must equal the `content-slot` value, or the promo does not appear.
+
+**CTA in the drawer.** The header's own CTA button is hidden on small screens. Repeat it below the utility links with `primary-slide-content`:
+
+```html
+<div slot="primary-slide-content">
+  <umd-element-call-to-action data-display="primary"><a href="/apply"><span>Apply Now</span></a></umd-element-call-to-action>
+</div>
+```
 
 ---
 

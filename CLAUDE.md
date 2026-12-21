@@ -57,7 +57,7 @@ All three kinds of project — closely recreating an existing site, overhauling 
 | `tools/build-chrome.py` | Splices a project's `shared/` chrome into every page under `pages/`. `--check` exits non-zero if any page is stale. |
 | `tools/chrome.py` | The library behind it — region contract, `{{ROOT}}` depth expansion, contextual-drawer stamping. Import it from a project's own page generators so both paths emit identical bytes. |
 | `tools/check-themes.py` | Registry-driven `data-theme` validator. |
-| `tools/check-markup.py` | Registry-driven markup checker: attributes and slots a component ignores, deprecated attributes, slots and classes, and markup that hits a known design system bug (`tools/data/ds-known-issues.json`). Takes files or live URLs; `--crawl N` checks a whole site and groups findings by issue. Exits non-zero on errors. |
+| `tools/check-markup.py` | Registry-driven markup checker: attributes and slots a component ignores, deprecated attributes, slots and classes, markup that hits a known design system bug (`tools/data/ds-known-issues.json`), and utility dropdowns with no counterpart in the hamburger drawer. Takes files or live URLs; `--crawl N` checks a whole site and groups findings by issue. Exits non-zero on errors. |
 | `tools/update-ds-data.py` | Regenerates `tools/data/ds-data.json` (every attribute, slot and deprecated class the design system source knows) from the submodule. Run on every bump. |
 | `tools/check-class-names.py` | Checks a page's house classes against `RULES.md §40` (`umd-<namespace>-<component>`, full words). Takes `--namespace`. |
 | `tools/gate.py` | Manages the accounts on a project's prototype access gate. Prompts for the password; stores a PBKDF2 hash. |

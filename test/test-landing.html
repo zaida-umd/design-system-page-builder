@@ -24,12 +24,12 @@
        When updating, edit styles/critical.css first, then copy here.
        See REQUIRED-CSS.md for what each rule does and why.
   ============================================================ -->
-  <link rel="stylesheet" href="https://unpkg.com/@universityofmaryland/web-styles-library@2.1.0/dist/css/font-faces.min.css">
-  <link rel="stylesheet" href="https://unpkg.com/@universityofmaryland/web-styles-library@2.1.0/dist/css/tokens.min.css">
-  <link rel="stylesheet" href="https://unpkg.com/@universityofmaryland/web-styles-library@2.1.0/dist/css/base.min.css">
-  <link rel="stylesheet" href="https://unpkg.com/@universityofmaryland/web-styles-library@2.1.0/dist/css/typography.min.css">
-  <link rel="stylesheet" href="https://unpkg.com/@universityofmaryland/web-styles-library@2.1.0/dist/css/web-components.min.css">
-  <link rel="stylesheet" href="https://unpkg.com/@universityofmaryland/web-styles-library@2.1.0/dist/css/layout.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/@universityofmaryland/web-styles-library@2.2.0/dist/css/font-faces.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/@universityofmaryland/web-styles-library@2.2.0/dist/css/tokens.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/@universityofmaryland/web-styles-library@2.2.0/dist/css/base.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/@universityofmaryland/web-styles-library@2.2.0/dist/css/typography.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/@universityofmaryland/web-styles-library@2.2.0/dist/css/web-components.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/@universityofmaryland/web-styles-library@2.2.0/dist/css/layout.min.css">
   <style>
     /* ============================================================
        1. COMPONENT REGISTRATION GAP-FILLS
@@ -412,35 +412,132 @@
       z-index: 99999;
     }
     umd-element-navigation-header div[slot="utility-navigation"] .umd-shell-utility-item button {
+      align-items: center;
+      background: none;
+      border: 0;
       color: #242424;
+      cursor: pointer;
+      display: flex;
+      font-family: "Interstate", Helvetica, Arial, Verdana, sans-serif;
+      gap: 4px;
+      padding: 0;
       text-decoration: none;
     }
-    /* Dropdown panel (shown via JS toggling aria-hidden — see LAYOUT-PATTERNS.md) */
+    umd-element-navigation-header div[slot="utility-navigation"] .umd-shell-utility-item button svg {
+      fill: var(--umd-color-gray-medium);
+      height: 16px;
+      margin-top: 1px;
+      transition: fill 0.5s, transform 0.5s;
+      width: 16px;
+    }
+    umd-element-navigation-header div[slot="utility-navigation"] .umd-shell-utility-item button:hover svg,
+    umd-element-navigation-header div[slot="utility-navigation"] .umd-shell-utility-item button:focus svg,
+    umd-element-navigation-header div[slot="utility-navigation"] .umd-shell-utility-item button[aria-expanded="true"] svg {
+      fill: var(--umd-color-red);
+    }
+    umd-element-navigation-header div[slot="utility-navigation"] .umd-shell-utility-item button[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+    /* Dropdown panel (shown via JS toggling aria-hidden — see LAYOUT-PATTERNS.md).
+       Deliberately quieter than the main-nav dropdowns: no red top border, regular
+       weight, color-only hover. */
     umd-element-navigation-header div[slot="utility-navigation"] .umd-shell-utility-item .umd-shell-utility-links {
       display: none;
+    }
+    umd-element-navigation-header div[slot="utility-navigation"] .umd-shell-utility-item .umd-shell-utility-links[aria-hidden="false"] {
+      align-items: stretch;
+      background-color: var(--umd-color-white);
+      border: 1px solid var(--umd-color-gray-light);
+      box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.19);
+      display: flex;
+      flex-direction: column;
+      max-width: 80vw;
+      min-width: 100%;
+      padding: 12px 0;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: max-content;
     }
     umd-element-navigation-header div[slot="utility-navigation"] .umd-shell-utility-item .umd-shell-utility-links > * {
       color: #242424;
       display: block;
-      padding: 12px;
-      text-align: right;
+      line-height: 1.5;
+      padding: 8px 20px;
+      text-align: left;
       text-decoration: none;
     }
     umd-element-navigation-header div[slot="utility-navigation"] .umd-shell-utility-item .umd-shell-utility-links a:hover,
     umd-element-navigation-header div[slot="utility-navigation"] .umd-shell-utility-item .umd-shell-utility-links a:focus {
-      color: #a90007;
+      color: var(--umd-color-red);
     }
-    umd-element-navigation-header div[slot="utility-navigation"] .umd-shell-utility-item .umd-shell-utility-links[aria-hidden="false"] {
-      align-items: flex-end;
-      background-color: #fafafa;
-      box-shadow: -1px 9px 32px -10px rgba(0, 0, 0, .19);
+
+    /* ---- D. NAV PROMO: image + headline + text ----
+       Same markup in two places: a main-nav dropdown (slot="dropdown-callout")
+       and a hamburger drawer panel (slot="slide-content-*"). Both project through
+       a real <slot>, so the content stays in the light DOM and needs these rules.
+       Values match the production CMS. See LAYOUT-PATTERNS.md. */
+    umd-element-navigation-header .umd-shell-nav-promo a {
+      color: var(--umd-color-black);
+      text-decoration: none;
+    }
+    umd-element-navigation-header .umd-shell-nav-promo .umd-shell-nav-promo-img {
+      display: block;
+      margin: 0;
+      overflow: hidden;
+    }
+    umd-element-navigation-header .umd-shell-nav-promo .umd-shell-nav-promo-img img {
+      display: block;
+      height: auto;
+      transition: transform 0.5s ease-in-out;
+      width: 100%;
+    }
+    umd-element-navigation-header .umd-shell-nav-promo .umd-shell-nav-promo-img:hover img,
+    umd-element-navigation-header .umd-shell-nav-promo .umd-shell-nav-promo-img:focus img {
+      transform: scale(1.05);
+    }
+    umd-element-navigation-header .umd-shell-nav-promo .umd-shell-nav-promo-headline {
+      display: inline-block;
+      line-height: 1.125;
+    }
+    umd-element-navigation-header .umd-shell-nav-promo .umd-shell-nav-promo-text {
+      margin-top: 16px;
+    }
+    umd-element-navigation-header .umd-shell-nav-promo .umd-shell-nav-promo-text > * {
+      color: var(--umd-color-gray-dark);
+      font-family: "Interstate", Helvetica, Arial, Verdana, sans-serif;
+      font-size: 14px;
+      line-height: 1.28em;
+    }
+    umd-element-nav-item .umd-shell-nav-promo .umd-shell-nav-promo-img + .umd-shell-nav-promo-content {
+      margin-top: 16px;
+    }
+    /* Drawer version: gray band across the bottom of the panel */
+    umd-element-navigation-header [slot^="slide-content"] .umd-shell-nav-promo {
+      background-color: var(--umd-color-gray-lighter);
       display: flex;
       flex-direction: column;
-      position: absolute;
-      right: 0;
-      top: 16px;
-      width: 200px;
-      max-width: 80vw;
+      gap: 16px;
+      margin-top: 32px;
+      padding: 24px 0 24px 24px;
+    }
+    umd-element-navigation-header [slot^="slide-content"] .umd-shell-nav-promo .umd-shell-nav-promo-content {
+      padding-right: 24px;
+    }
+    @media (min-width: 480px) {
+      umd-element-navigation-header [slot^="slide-content"] .umd-shell-nav-promo {
+        align-items: flex-start;
+        flex-direction: row;
+        justify-content: space-between;
+      }
+      umd-element-navigation-header [slot^="slide-content"] .umd-shell-nav-promo .umd-shell-nav-promo-img {
+        max-width: 160px;
+        order: 2;
+      }
+      umd-element-navigation-header [slot^="slide-content"] .umd-shell-nav-promo .umd-shell-nav-promo-content {
+        order: 1;
+        padding: 0;
+      }
     }
 
 
@@ -822,7 +919,7 @@
     }
   </style>
 
-  <script src="https://unpkg.com/@universityofmaryland/web-components-library@2.1.0/dist/cdn.js"></script>
+  <script src="https://unpkg.com/@universityofmaryland/web-components-library@2.2.0/dist/cdn.js"></script>
 </head>
 <body>
 

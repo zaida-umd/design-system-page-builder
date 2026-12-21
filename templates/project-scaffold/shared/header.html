@@ -56,7 +56,10 @@
 
     <!-- Deliberately not a copy of the utility row. Anything reachable only
          through the desktop CTA or search — both hidden at =<1240px — has to
-         appear here too, or it is unreachable on a phone. -->
+         appear here too, or it is unreachable on a phone. A utility DROPDOWN
+         becomes <span data-child-ref="…"> here plus a children-slides group:
+         see page-builder/LAYOUT-PATTERNS.md "The same dropdown in the
+         hamburger drawer". -->
     <div slot="primary-slide-secondary-links">
       <a href="#"><span>Utility Link</span></a>
     </div>

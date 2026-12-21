@@ -1,6 +1,6 @@
 # UMD Page Builder — Rules
 
-Verified against `@universityofmaryland/web-components-library@2.1.0`.  
+Verified against `@universityofmaryland/web-components-library@2.2.0`.  
 Source: NPM package analysis + `beta.umd-staging.com` inspection.
 
 ---
@@ -14,7 +14,7 @@ Every standalone UMD HTML page must load these two files in `<head>`:
 <style>
   /* contents of styles/critical.css inlined here */
 </style>
-<script src="https://unpkg.com/@universityofmaryland/web-components-library@2.1.0/dist/cdn.js"></script>
+<script src="https://unpkg.com/@universityofmaryland/web-components-library@2.2.0/dist/cdn.js"></script>
 ```
 
 The canonical CSS is in **`styles/critical.css`** — the single source of truth. `TEMPLATE.html` inlines it verbatim. When updating CSS rules, edit `styles/critical.css` first, then copy changes to `TEMPLATE.html`.
@@ -104,7 +104,7 @@ The `slot="utility-navigation"` content is styled almost entirely by light-DOM C
 
 ### Two valid markup patterns — the `gap` reset applies to only one
 
-**Shell pattern (canonical, matches umd.edu).** Plain `<div slot="utility-navigation">` → one `.umd-shell-utility-item` per link → `.umd-shell-utility-actions` → `<a class="umd-sans-smaller">`. For a dropdown item, use a `<button>` toggle + sibling `.umd-shell-utility-links[aria-hidden]` panel — see [LAYOUT-PATTERNS.md](LAYOUT-PATTERNS.md) for the full recipe + JS. Each item carries its own separator margins, so §11 zeroes the shadow gap.
+**Shell pattern (canonical, matches umd.edu).** Plain `<div slot="utility-navigation">` → one `.umd-shell-utility-item` per link → `.umd-shell-utility-actions` → `<a class="umd-sans-smaller">`. For a dropdown item, use a `<button>` toggle + sibling `.umd-shell-utility-links[aria-hidden]` panel — see [LAYOUT-PATTERNS.md](LAYOUT-PATTERNS.md) for the full recipe + JS. Each item carries its own separator margins, so §11 zeroes the shadow gap. A utility dropdown also needs a counterpart in the hamburger drawer (same recipe), because the utility row is hidden on small screens.
 
 **Flat-link pattern.** Plain `<a>` children directly in the slot (`<div slot="utility-navigation"><a>Visit</a><a>Connect</a></div>`) — simpler, and common when a site wants two or three bare links with no separators or dropdowns.
 
@@ -137,6 +137,13 @@ The standard pathway (`umd-element-pathway` with no `data-display`) renders a tw
 | `light` | ⚠ **none — silent no-op** | transparent | Do not use on standard pathway |
 
 **Rule:** Standard pathway must only be used when a dark section wrapper (`background: #000` or similar) contains the entire component — so both columns sit within a contained dark field.
+
+**A standard pathway is meant to carry an image.** Ask for one first. When a dark pathway has no image and none is coming, either *(House practice)*:
+
+- **keep the pathway on a dark full-width band** (`section.umd-layout-background-full-dark`) when its eyebrow matters: the band hides the text column's unfilled edge; or
+- **use a dark section intro on the band** (`umd-element-section-intro data-theme="dark"`) when it doesn't: with no image, a pathway is a headline, text and an action, which is what a section intro holds. The section intro has no eyebrow slot, so the eyebrow is dropped.
+
+A Maryland (red) pathway with no image has no band that hides its column: use the overlay variant or a banner promo (`tools/data/ds-known-issues.json`, `pathway-standard-theme`).
 
 **`data-theme="light"` is unimplemented on the standard pathway** in web-components-library through 1.19.5 — upstream `composite/pathway/standard.js` only paints dark/maryland text-column backgrounds, so a light standard pathway renders with no panel at all and fails silently. For a light pathway with the gray offset panel, use the overlay variant: `data-display="overlay" data-theme="light"` (self-contained — see below — and includes the scroll-driven panel entrance animation).
 
@@ -708,7 +715,7 @@ Pathway and hero components manage their own internal horizontal spacing — do 
 | `umd-layout-grid-border-four` / `-three` / `-two` | `umd-layout-space-horizontal-larger` (1600px) | Person cards directory grid |
 | `umd-layout-grid-columns-four` | `umd-layout-space-horizontal-larger` (1600px) | Standard 4-column card grid |
 | `umd-layout-grid-gap-two` | `umd-layout-space-horizontal-larger` (1600px) | 2-column content grid |
-| `umd-layout-grid-gap-stacked` | `umd-layout-space-horizontal-larger` (1600px) | Single-column stacked list (used inside sticky-columns static slot) |
+| `umd-layout-grid-gap-stacked` | `umd-layout-space-horizontal-larger` (1600px) | Single-column stacked list of cards or events (used inside sticky-columns static slot). Never around accordions (§32) or tabular person rows (§43), which space themselves |
 | Card list / event list (standalone) | `umd-layout-space-horizontal-small` (992px) | See §33 |
 | `umd-element-tabs` (landing page) | `umd-layout-space-horizontal-small` (992px) | Centred. See below |
 | Card list / event list (inside sticky-columns) | `umd-layout-space-horizontal-larger` (1600px) via host | See §33 |
@@ -855,6 +862,34 @@ The `eyebrow` slot is optional on pathways, heroes, cards, and section intros. O
   <h1 slot="headline">Advancing the Future</h1>
 </umd-element-hero>
 ```
+
+### Home pages: the parent unit's name goes under the headline
+
+On a site's home page, an eyebrow that names the unit the site belongs to ("A.
+James Clark School of Engineering", "Department of Mechanical Engineering")
+repeats what the header already says, and the hero renders it as a gold ribbon,
+so the repeat becomes the loudest thing in the hero. *House practice.*
+
+When the name has to stay, move it under the headline as the first line of the
+hero's `text` slot, in bold capitals (as strategicplan.umd.edu does):
+
+```html
+<umd-element-hero data-theme="dark">
+  <h1 slot="headline">Everything Clark School faculty and staff need, in one place</h1>
+  <div slot="text">
+    <p><strong style="text-transform: uppercase;">A. James Clark School of Engineering</strong></p>
+    <p>Forms, policies, systems, rooms …</p>
+  </div>
+</umd-element-hero>
+```
+
+This is for home pages only. On a section page, an eyebrow that names the
+section ("People &amp; HR") stays an eyebrow.
+
+Write the name in normal case and capitalise it with CSS, so screen readers read
+the words instead of spelling out letters. The style is inline because the hero
+copies its `text` slot into its shadow root: the light-DOM `<strong>` is not
+what renders, so a page class never reaches it.
 
 ---
 
@@ -1306,6 +1341,27 @@ These rich text sections use the 992px lock, not the 1280px normal lock. See §1
 
 Do not place `umd-element-call-to-action` directly in the rich text div without a wrapper. The `umd-layout-grid-inline-tablet-rows` wrapper handles stacking on mobile and inline flex at tablet+. Each CTA still needs its own `data-theme="dark"` on dark backgrounds (theme does not cascade — see §14).
 
+**Accordion bodies are rich text.** The accordion leaves its `text` slot
+unstyled on purpose. Put `umd-text-rich-advanced` on the slot element, or links
+render browser-default blue and lists lose their spacing (*Defect*;
+`check-markup.py` warns with `accordion-text-unstyled`):
+
+```html
+<umd-element-accordion-item>
+  <p slot="headline">Graduate students</p>
+  <div slot="text" class="umd-text-rich-advanced">
+    <h3 class="umd-sans-large">Assistantship resources</h3>
+    <ul><li><a href="…">Policies for graduate assistantships</a> (Graduate Catalog)</li></ul>
+  </div>
+</umd-element-accordion-item>
+```
+
+- **Sub-headings inside a body are `<h3 class="umd-sans-large">`**: 18px bold.
+  A bare `<h3>` renders at body size and weight and disappears; a
+  `umd-sans-extralarge` heading (32px) outshouts the accordion's own headline.
+- **List items hold their content directly**, not in a `<div>`. The extra block
+  box adds nothing and can wrap the text after a link onto its own line.
+
 ---
 
 ## 19. No vertical spacing between adjacent dark sections
@@ -1352,6 +1408,8 @@ Use `umd-element-sticky-columns` when any of the following conditions apply:
 - **Meaningful intro text** — even a 2-sentence paragraph qualifies. The sticky column keeps the editorial context visible while the user scrolls the content column. A single short label or eyebrow alone is not enough.
 - **Visual breathing room** — when a section would otherwise be a long run of stacked rows (many card rows, a long event list, a tall accordion), the sticky column breaks up the monotony and adds white space that improves readability.
 - **Featured item + list** — when there is a featured event, article, special link, or imagery that you want to pair with a scrollable list. Use the overlay card or event feature in the sticky column; the list goes in the static column. This signals editorial hierarchy — one thing is promoted, the rest are browsable.
+
+**On a landing page, an accordion stack with a heading and intro text is a sticky-columns case.** (Sticky columns are landing-only: on an interior page, put the heading and a sentence of rich text above the accordions, in the content column.) The heading and intro go in the sticky column; the accordions go in the static column as direct children, with no `umd-layout-grid-gap-stacked` wrapper, so they keep their own 8px gap (§32). Set `data-layout-position` to the sticky header's height.
 
 **Do not use sticky-columns** when intro copy is absent or when the content column is short enough to read without scrolling — the layout loses its purpose if nothing actually sticks.
 
@@ -1428,6 +1486,10 @@ Always apply the horizontal spacing class and sticky offset on the host element:
 ## 21. Interior page layout
 
 Interior pages are distinct from landing pages in structure, available components, spacing classes, and critical CSS requirements. All rules in this section are verified from the production UMD.edu stylesheet and HTML.
+
+**Commit to one layout.** Don't set an interior hero (`umd-element-hero-minimal`) over landing locks and landing components, or a landing hero over an interior column. *House practice.*
+
+**Which pages are landing pages: the page a main-nav section link points to.** Those take the landing layout throughout: landing hero (§22), landing locks, landing spacing. Every page below them is an interior page, whatever its content, with the minimal hero and one interior column. Decide from the site's navigation, not from how much the page holds or how visual it is, so that every section of a site gets the same treatment. Exceptions are allowed where a page's role calls for it, and should be few and named: on ClarkNet, Getting Started is a landing page because it is the site's front door for new staff, though it sits under People & HR, and Staff & Hiring, which the People & HR link points to, is an interior page of policies and templates. *House practice.*
 
 ---
 
@@ -1538,6 +1600,8 @@ Rules for `slot="paths"` content:
 - First link: `<a href="/" aria-label="Return Home"><span aria-hidden="true">Home</span></a>`
 - Intermediate links: `<a href="..."><span>Label</span></a>`
 - Current page: `<p aria-label="Current Page"><span>Label</span></p>` (not a link)
+- **Every crumb before the current page is a link.** The component draws a separator only after a link (`.breadcrumb-path + *::before`), so an unlinked crumb in the middle runs straight into the next one ("People &amp; HRStaff &amp; Hiring"). If a level has no page of its own, leave it out of the trail. *Defect.*
+- On a landing-layout page the breadcrumb sits in the same place: after the hero, in its own wrapper with the page's width lock.
 
 ---
 
@@ -1681,7 +1745,7 @@ Only the following components are used on interior page layouts. Do not place la
 
 ## 22. Default hero — standard, small on non-home landings, centered text
 
-The default hero for landing pages is `umd-element-hero` with `data-display="standard"`. In this mode the image renders as a full background behind the text. **Do not default to `data-display="overlay"`** — the overlay variant is a specific design choice with different visual behavior (composited color overlay panel) and is reserved for when that effect is explicitly desired.
+The default hero for landing pages is `umd-element-hero` with `data-display="standard"`. `standard` is not a value the hero reads: the standard layout is what it renders when `data-display` is absent or unrecognised (`components/source/web-components/hero/base.ts`, the final fall-through). So `data-display="standard"` works, and omitting `data-display` is the same thing; `check-markup.py` warns on the former. In this mode the image renders as a full background behind the text. **Do not default to `data-display="overlay"`** — the overlay variant is a specific design choice with different visual behavior (composited color overlay panel) and is reserved for when that effect is explicitly desired.
 
 ### Home vs. non-home landing
 
@@ -1690,7 +1754,8 @@ The default hero for landing pages is `umd-element-hero` with `data-display="sta
 | **Site home page** | Full-height standard hero (omit `data-layout-height`). The home page can carry homepage-scale visual weight. |
 | **Any other landing** (department, program, sub-section) | `data-display="standard" data-layout-height="small"`. A full-height hero on a non-home landing reads as a homepage and over-emphasizes the section. |
 | **Interior page** | `data-display="standard" data-layout-height="small"` (same as non-home landing). See §21. |
-| **Text-over-image with overlay panel** | `data-display="overlay"` (any page type) — explicit design choice only. |
+| **Section landing page with no photography** | `data-display="stacked" data-theme="dark"` with no `image` slot. Only for pages that are landing pages; a reference page keeps `umd-element-hero-minimal` (§21). |
+| **Text-over-image with overlay panel** | `data-display="overlay"` (any page type) — explicit design choice only. Since components 1.19.0 its text sits 30px left of the page's other sections above about 1660px (`ds-known-issues.json`: `hero-overlay-text-offset`); prefer the standard hero until that ships fixed. |
 
 ### Text alignment
 
@@ -1853,6 +1918,8 @@ The carousel ships its own dark SVG-textured background, so slotted cards must b
 
 **`slot="headline"` is functionally required.** The DS source marks it optional, but omitting it leaves the full-bleed dark carousel floating without section context on the page. Always include a headline.
 
+**Not directly under a dark hero.** The carousel's dark textured surface, with only a breadcrumb between it and a dark hero, reads as one heavy black block at the top of the page. In that position use the thumbnail carousel (below), which is light, with a `umd-element-section-intro` above it carrying the headline and text. *House practice.*
+
 **Preferred card type: `umd-element-card-overlay`** — image-driven overlay cards fit the dark texture naturally. `umd-element-card data-theme="dark"` is also valid when cards have substantive body copy beyond the headline, but overlay cards are the common production pattern.
 
 | Card | When to use |
@@ -1910,6 +1977,8 @@ The thumbnail carousel reads `data-thumbnail` from the **host element** of each 
 | Card | How |
 |---|---|
 | `umd-element-card` | Set `data-visual-transparent="true"`, `data-visual-image-aligned="true"`, and `data-thumbnail="<url>"` on the host. **This is the only sanctioned slide for thumbnail carousels.** |
+
+**It works without images.** With no `data-thumbnail` and no `image` slot, the thumbnail strip doesn't render and the arrows page through the cards: four at a time at desktop width, one on mobile. A directory with no photography can use it (verified on 2.2.0, ClarkNet Departments & Institutes). The carousel has no headline slot, so put a section intro above it.
 
 Do **not** use `umd-element-person-bio` — even for ambassador / people content. Use `umd-element-card` (with the attributes above) and put the person's name in `slot="headline"` and bio details in `slot="text"`. Do **not** use `umd-element-card-overlay` — overlay cards always render their own background, which conflicts with the carousel's surface.
 
@@ -2243,6 +2312,18 @@ body-weight text.
 </div>
 ```
 
+**In a card, the CTA is secondary.** A standard card (`umd-element-card`) or overlay card that carries an action uses `data-display="secondary"`, not `outline` or `primary`. The headline link is the card's main affordance; the secondary arrow link sits under the text without competing with it. Outline buttons in cards are non-standard (seen on ClarkNet). Overlay cards: see §16 for the full CTA pattern. *House practice.*
+
+```html
+<umd-element-card data-visual-image-aligned="true" data-visual-bordered="true">
+  <p slot="headline"><a href="…">Zaratan HPC cluster</a></p>
+  <div slot="text"><p>…</p></div>
+  <div slot="actions">
+    <umd-element-call-to-action data-display="secondary"><a href="…">Getting started</a></umd-element-call-to-action>
+  </div>
+</umd-element-card>
+```
+
 **But it is not always a CTA**, and that is by design — the slot is generic so
 components can put other affordances there. Person components are the clearest
 example: `umd-element-person` and friends style the actions container with
@@ -2383,3 +2464,67 @@ scaffolding that never reaches the CMS.
 ## 41. Prototype only what the CMS can emit
 
 Migrated CMS content cannot carry a page-level CSS rule. A prototype that uses one to read better than the CMS output can is a false signal: it gets approved, and then cannot be built. Before adding a page-level rule to content that will migrate, check that the CMS can produce the same result. The zig-zag alternation in `LAYOUT-PATTERNS.md` is the worked example.
+
+---
+
+## 42. Footer links — use `aria-label`, not a visually hidden span
+
+`umd-element-footer` does not render your contact links. It rebuilds each one: it reads the link's `href`, its `textContent` and its `aria-label`, and creates a new link from them (`elements/source/composite/footer/elements/main-section/row-logo/contact.ts`, `linkWithSpan`). `textContent` includes hidden text, so a screen-reader-only `<span class="sr-only">(opens in a new tab)</span>` becomes part of the visible link text. It fails silently: the markup looks right and the span is hidden in the light DOM.
+
+The rebuilt links always get `target="_blank"`, whatever the original had. The `aria-label` is copied across, so it is the place for the full label.
+
+Confirmed on clarknet.cool.umd.edu (3 December 2026), and in the source at web-components-library 2.1.0 and 2.2.0.
+
+```html
+<!-- ✓ Correct -->
+<a href="https://example.umd.edu" target="_blank" rel="noopener"
+   aria-label="Example office (opens in a new tab)">Example office</a>
+
+<!-- ✗ Wrong — the hiding class is lost in the footer's shadow copy -->
+<a href="https://example.umd.edu" target="_blank" rel="noopener">
+  Example office <span class="sr-only">(opens in a new tab)</span>
+</a>
+```
+
+Other components rebuild or clone slotted content too (the footer's social links are cloned). Check the rendered page for hidden text that shows.
+
+---
+
+## 43. Tabular person rows space themselves — no grid wrapper
+
+`umd-element-person data-display="tabular"` rows are spaced by the design
+system: each row after the first gets a 24px top margin, a 1px divider and 24px
+top padding (`styles/source/web-components.ts`, `personTabular`, an
+adjacent-sibling rule). They work like accordions (§32): put them in as direct
+siblings.
+
+A grid wrapper (`umd-layout-grid-gap-stacked` or any gap grid) adds its gap on
+top of that margin, so each row gets up to 64px of space under its text and 24px
+above the divider. It reads as an extra space at the bottom of every row. This
+holds inside a sticky-columns static column too. *Defect.*
+
+```html
+<!-- ✗ Wrong — the grid gap stacks on the rows' own margin -->
+<div slot="static-column">
+  <div class="umd-layout-grid-gap-stacked">
+    <umd-element-person data-display="tabular">…</umd-element-person>
+    <umd-element-person data-display="tabular">…</umd-element-person>
+  </div>
+</div>
+
+<!-- ✓ Right — direct siblings -->
+<div slot="static-column">
+  <umd-element-person data-display="tabular">…</umd-element-person>
+  <umd-element-person data-display="tabular">…</umd-element-person>
+</div>
+```
+
+**Block person cards with no portrait.** With no `image` slot, the default block
+display draws a grey stock silhouette. A small featured set, such as three
+leaders, keeps block cards in the bordered person grid
+(`umd-layout-grid-border-three`, `umd-shell-person-grid-helper` on each card)
+and asks for portraits. A long list with no photos takes tabular rows. *House
+practice.*
+
+> Verified 2026-12-08 against components 2.2.0, ClarkNet Senate.
+

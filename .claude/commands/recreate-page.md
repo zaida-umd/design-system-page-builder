@@ -241,6 +241,18 @@ python3 /Users/zjocson/repos/design-system-page-builder/tools/check-themes.py <o
 
 Exit code is non-zero only for errors, so warnings will not block a build.
 
+## Markup check (after writing)
+
+Run the registry-driven markup checker on the new page. It catches the mistakes in `COMMON-MISTAKES.md` Part 2 that render without any error: attributes and slots the component ignores, deprecated names and classes, and markup that hits a known design system bug.
+
+```bash
+python3 /Users/zjocson/repos/design-system-page-builder/tools/check-markup.py <output-file>
+```
+
+- **ERROR** — the markup does nothing or renders wrong. Fix it before reporting success. An `ds-*` error names a design system bug and its workaround; apply the workaround.
+- **WARNING** — look at it. `attr-unlisted`, `slot-unlisted` and `attr-value` warnings often mean `registry/` is missing a value the design system supports. If so, verify it in the source and update `registry/` rather than ignoring the warning. `class-deprecated` warnings on `umd-layout-vertical-*` are expected for now (see `CLAUDE.md`, "Deprecated spacing classes").
+- If the page's own script reads a data attribute, pass `--ignore-attr <name>`.
+
 ## Class-name check (after writing)
 
 Every class the page defines for itself has to be carried into the CMS by a developer, so it must follow RULES.md §40: `umd-<namespace>-<component>[-<part>]`, full words, hyphens only, and state on attributes. The namespace is the one in the project's `CLAUDE.md`.

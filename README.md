@@ -6,7 +6,7 @@ A Claude-assisted workflow for generating complete, valid HTML pages using the [
 
 Feed page content or a site URL into a Claude project and get back a complete, standards-compliant UMD Design System HTML page. The system is built on a verified component registry, a set of composition rules, and a ready-to-copy page template — all maintained against a specific pinned version of the design system.
 
-**Current DS version:** `@universityofmaryland/web-components-library@2.1.0` (styles `web-styles-library@2.1.0`)
+**Current DS version:** `@universityofmaryland/web-components-library@2.2.0` (styles `web-styles-library@2.2.0`)
 
 ## Repository structure
 
@@ -32,6 +32,7 @@ design-system-page-builder/
 ├── TEMPLATE.html                    ← copy-paste page skeleton with all critical CSS
 ├── REQUIRED-CSS.md                  ← reference: what each CSS rule does and why
 ├── LAYOUT-PATTERNS.md               ← HTML recipes for utility classes and multi-component layouts
+├── COMMON-MISTAKES.md               ← field guide: mistakes seen on live DS sites, by symptom
 ├── styles/critical.css              ← canonical CSS, inlined verbatim into every page
 ├── scripts/                         ← runtime browser JS shipped into pages
 ├── tools/                           ← build-time Python (chrome inliner, theme validator)

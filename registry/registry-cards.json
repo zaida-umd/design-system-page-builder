@@ -1,10 +1,10 @@
 {
   "_meta": {
     "version": "1.0.0",
-    "components_version": "2.1.0",
+    "components_version": "2.2.0",
     "source_package": "@universityofmaryland/web-components-library",
-    "last_verified": "2026-11-03",
-    "cdn_base": "https://unpkg.com/@universityofmaryland/web-components-library@2.1.0/dist",
+    "last_verified": "2026-12-03",
+    "cdn_base": "https://unpkg.com/@universityofmaryland/web-components-library@2.2.0/dist",
     "notes": "All slots and attributes verified directly from NPM package source. Do not re-derive for known components \u2014 use this registry.",
     "component_count": 26,
     "last_updated": "2026-04-22",
@@ -107,6 +107,11 @@
         "name": "data-visual-bordered",
         "type": "boolean",
         "description": "Adds a 1px #E6E6E6 border around the card body (.layout-block-stacked-container). MUST be written data-visual-bordered=\"true\" \u2014 a bare attribute is inert. Deprecated old name: border=\"true\". Read by packages/components/source/web-components/card/_model.ts via Attributes.isVisual.bordered. Use for standard cards in a plain column grid where the cells need definition; do NOT reach for umd-layout-grid-border-* instead, which is the person-directory grid."
+      },
+      {
+        "name": "data-visual-transparent",
+        "type": "boolean",
+        "description": "Drops the card body's own background so the card sits on its container's surface. MUST be written data-visual-transparent=\"true\". Read by packages/components/source/web-components/card/_model.ts via Attributes.isVisual.transparent. Required on slides in umd-element-carousel-thumbnail (RULES.md section 27)."
       }
     ],
     "aliases": {
